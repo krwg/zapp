@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║        pages/Diagnostics/DiagnosticsPage         ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { useState } from 'react'
 import { ChevronDown, FileDown, FileText, FileType2 } from 'lucide-react'

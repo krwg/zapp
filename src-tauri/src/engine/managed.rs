@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                  engine/managed                  ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
@@ -91,7 +91,7 @@ pub struct StartOpts {
 
     pub env_preflight: bool,
 
-    /// Skip bat/pack preflight (Smart check already validated the pack once).
+    
     pub skip_preflight: bool,
 }
 
@@ -264,7 +264,7 @@ impl ManagedEngine {
         let already_elevated = elevate::is_elevated();
         drop(inner);
 
-        // Show UAC as early as possible — before preflight / strategy parse.
+        
         if !already_elevated && opts.allow_elevate {
             let t_uac = Instant::now();
             if let Err(fault) = crate::helper::ensure_helper(&self.app_data) {

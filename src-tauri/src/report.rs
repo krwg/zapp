@@ -165,7 +165,7 @@ pub fn build_text(run: &DiagnosticRun, system: &SystemInfo) -> String {
     out
 }
 
-/// Helvetica/WinAnsi only — strip anything outside printable ASCII.
+
 fn pdf_ascii(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for ch in s.chars() {
@@ -321,7 +321,6 @@ pub fn build_pdf(run: &DiagnosticRun, system: &SystemInfo) -> AppResult<Vec<u8>>
         .map(|(idx, lines)| pdf_page_stream(lines, idx + 1, page_count))
         .collect();
 
-    // Objects: 1 Catalog, 2 Pages, 3 F1, 4 F2, 5 Image, then contents, then pages
     let font_reg = 3usize;
     let font_bold = 4usize;
     let image_id = 5usize;
@@ -615,17 +614,14 @@ pub fn sample_diagnostics_run() -> (DiagnosticRun, SystemInfo) {
 fn pdf_page_stream(lines: &[(bool, String)], page_no: usize, page_count: usize) -> String {
     let mut s = String::new();
 
-    // Black header band
     s.push_str("0 0 0 rg\n");
     s.push_str("0 742 612 50 re f\n");
     s.push_str("0 0 0 RG\n1.2 w\n36 736 m 576 736 l S\n");
 
-    // Wordmark
     s.push_str("1 1 1 rg\n");
     s.push_str("BT /F2 18 Tf 36 760 Td (zapp) Tj ET\n");
     s.push_str("BT /F1 9 Tf 88 762 Td (smart check report) Tj ET\n");
 
-    // Real brand PNG, top-right
     s.push_str("q\n36 0 0 36 528 748 cm\n/Im1 Do\nQ\n");
 
     let mut y = 714.0_f32;

@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                utils/modeLabels                  ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import type { MessageKey } from '@/i18n'
 import type { StrategySource } from '@/types'

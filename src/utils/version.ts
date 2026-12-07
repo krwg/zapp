@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                  utils/version                   ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 
 export function formatVersion(version: string | null | undefined): string {

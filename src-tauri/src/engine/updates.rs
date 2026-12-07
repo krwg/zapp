@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                  engine/updates                  ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 use std::fs::{self, File};
 use std::io::{copy, Write};
@@ -152,7 +152,7 @@ impl UpdateManager {
             }
         }
 
-        // Do not call self.list() here: it re-locks `channels` and deadlocks.
+        
         Ok(channels
             .iter()
             .filter(|c| c.id != UpdateChannelId::Strategies)
@@ -240,8 +240,8 @@ impl UpdateManager {
 
 
     pub fn auto_install_available(&self, app: Option<&AppHandle>) -> AppResult<Vec<UpdateOutcome>> {
-        // Engine packs stay manual: user confirms Flowseal major bumps (e.g. 1.x → 2.x).
-        // Application can still auto-install when the setting is on.
+        
+        
         let pending: Vec<UpdateChannelId> = self
             .list()
             .into_iter()

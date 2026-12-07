@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                   diagnostics                    ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -234,7 +234,7 @@ fn run_diagnostics_worker_inner(
     };
     let targets = diag_targets();
     let resolved_all = resolve_diag_targets(&targets);
-    // Fast: critical hosts only. Soft CDN/voice is Thorough ranking polish.
+    
     let resolved: Vec<_> = if matches!(mode, DiagnosticsMode::Fast) {
         resolved_all
             .iter()
@@ -303,7 +303,7 @@ fn run_diagnostics_worker_inner(
         }
 
         let host_results = if start_res.is_ok() {
-            // winws2 + Lua need longer than classic winws before DPI hooks are live.
+            
             let settle = match mode {
                 DiagnosticsMode::Fast => Duration::from_millis(200),
                 DiagnosticsMode::Thorough => Duration::from_millis(320),
@@ -368,7 +368,7 @@ fn run_diagnostics_worker_inner(
         } else {
             rank_score_full(adaptive.score, &name, latency_min, soft_score)
         };
-        // Pass/fail = critical hosts only. Soft CDN/QUIC score is ranking, not a veto.
+        
         let success = !startup_failed && adaptive.success;
         let latency_ms = latency_min;
 
@@ -389,7 +389,7 @@ fn run_diagnostics_worker_inner(
         let failed_hosts: Vec<&str> = host_results
             .iter()
             .filter(|(t, probes)| {
-                // Only list critical hosts that actually gate pass/fail for a weak service.
+                
                 t.critical
                     && probes.iter().all(|p| !p.ok)
                     && adaptive
@@ -406,7 +406,7 @@ fn run_diagnostics_worker_inner(
                 probes.first().map(|p| format!("{} ({})", t.host, p.note))
             })
             .collect();
-        // Only warn when STUN itself failed — QUIC noise must not scare the user.
+        
         let soft_udp_voice_gap = host_results.iter().any(|(t, probes)| {
             t.port == 3478 && probes.iter().all(|p| !p.ok)
         });
@@ -542,12 +542,12 @@ fn run_diagnostics_worker_inner(
 
             let best_score = best.as_ref().map(|(_, s)| *s).unwrap_or(0);
             let stop = match mode {
-                // Fast: stop as soon as a solid mode exists.
+                
                 DiagnosticsMode::Fast => {
                     score >= 80 || (best_score >= 78 && tested >= 4)
                 }
-                // Thorough: still cover more, but don't grind every EXP/ALT if we
-                // already have several strong passes.
+                
+                
                 DiagnosticsMode::Thorough => best_score >= 84 && tested >= 10,
             };
             if stop {

@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║           components/ui/Toggle/Toggle            ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { useId } from 'react'
 import styles from './Toggle.module.css'

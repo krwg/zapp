@@ -1,6 +1,4 @@
-/* ╔════════════════════════════════════════════════════╗
- * ║     components/layout/Sidebar/Sidebar.module     ║
- * ╚════════════════════════════════════════════════════╝ */
+
 
 .sidebar {
   width: var(--sidebar-width);

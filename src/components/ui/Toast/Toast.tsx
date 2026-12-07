@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║            components/ui/Toast/Toast             ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { X } from 'lucide-react'
 import styles from './Toast.module.css'

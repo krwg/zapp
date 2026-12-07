@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║      components/ui/StatusBadge/StatusBadge       ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import styles from './StatusBadge.module.css'
 

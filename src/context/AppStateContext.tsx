@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║             context/AppStateContext              ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import {
   createContext,
@@ -202,7 +202,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
             return merged
           })
         } catch {
-          /* keep last UI state */
+          
         }
       })()
     }, 4000)
@@ -394,7 +394,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     async (id: UpdateChannel['id']) => {
       await withBusy(`update:${id}`, async () => {
         await api.updateChannel(id)
-        // Download/install runs in the backend; poll until settled.
+        
         await new Promise<void>((resolve, reject) => {
           const started = Date.now()
           const poll = window.setInterval(() => {
@@ -546,7 +546,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           }),
         )
       } catch {
-        /* browser mock */
+        
       }
     })()
     return () => {
@@ -653,7 +653,7 @@ function formatInvokeError(err: unknown, fallback: string): string {
     try {
       return JSON.stringify(err)
     } catch {
-      /* fall through */
+      
     }
   }
   return fallback

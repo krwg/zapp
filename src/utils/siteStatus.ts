@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                 utils/siteStatus                 ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import type { AvailabilityStatus, EngineStatus, MonitoredService } from '@/types'
 

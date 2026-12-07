@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║            pages/Updates/UpdatesPage             ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { FolderOpen, RefreshCw } from 'lucide-react'
 import { UpdateCard } from '@/components/domain/UpdateCard/UpdateCard'

@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║               utils/serviceIcons                 ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import youtube from '@/assets/services/youtube.svg'
 import discord from '@/assets/services/discord.svg'

@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║      components/ui/ProgressBar/ProgressBar       ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import styles from './ProgressBar.module.css'
 

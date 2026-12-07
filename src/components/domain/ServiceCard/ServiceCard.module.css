@@ -1,6 +1,4 @@
-/* ╔════════════════════════════════════════════════════╗
- * ║ components/domain/ServiceCard/ServiceCard.module ║
- * ╚════════════════════════════════════════════════════╝ */
+
 
 .card {
   background: var(--bg-surface);

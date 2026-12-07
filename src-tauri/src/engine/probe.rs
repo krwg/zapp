@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                   engine/probe                   ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr, TcpStream, ToSocketAddrs};
@@ -23,7 +23,7 @@ fn dns_cache() -> &'static Mutex<HashMap<(String, u16), DnsCacheEntry>> {
     CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// Drop cached DNS after network change so probes re-resolve.
+
 pub fn invalidate_dns_cache() {
     if let Ok(mut g) = dns_cache().lock() {
         g.clear();
@@ -68,7 +68,7 @@ pub struct DiagTarget {
 
 pub fn diag_targets() -> Vec<DiagTarget> {
     vec![
-        // Apex often DPI-blocked while the player still works via CDN/API — soft only.
+        
         DiagTarget {
             service: "youtube",
             host: "www.youtube.com",
@@ -77,7 +77,7 @@ pub fn diag_targets() -> Vec<DiagTarget> {
             quic: false,
             critical: false,
         },
-        // CDN / API — real "YouTube works" signals for Smart check.
+        
         DiagTarget {
             service: "youtube",
             host: "i.ytimg.com",
@@ -110,7 +110,7 @@ pub fn diag_targets() -> Vec<DiagTarget> {
             quic: false,
             critical: true,
         },
-        // Voice/media — soft ranking only.
+        
         DiagTarget {
             service: "discord",
             host: "discord.media",
@@ -635,7 +635,7 @@ fn probe_https_addrs(host: &str, addrs: &[SocketAddr], timeout: Duration) -> Pro
             }
         }
         Err(e) => {
-            // Keep notes short / ASCII — long reqwest URLs break PDF WinAnsi text.
+            
             let raw = e.to_string();
             let brief = raw
                 .split(" for url")
@@ -761,8 +761,8 @@ pub fn probe_resolved_parallel(
                 if cancelled(&ext) {
                     abort.store(true, Ordering::Relaxed);
                 }
-                // Do not abort sibling critical hosts on a single failure — that
-                // cascades into false "all modes fail" when one endpoint is flaky.
+                
+                
                 let probes = probe_matrix_resolved(item, timeout, None);
                 if cancelled(&ext) {
                     abort.store(true, Ordering::Relaxed);
@@ -798,8 +798,8 @@ pub fn probe_resolved_parallel(
         return critical_results;
     }
 
-    // Soft probes still run if at least one critical host answered — they refine
-    // ranking (CDN / googlevideo / QUIC) without gating the whole batch.
+    
+    
     let any_critical_ok = critical_results
         .iter()
         .any(|(_, probes)| probes.iter().any(|p| p.ok));
@@ -911,7 +911,7 @@ pub struct AdaptiveScore {
 }
 
 
-/// Hosts that prove a service works even when the marketing apex is DPI-blocked.
+
 pub fn is_pass_signal(target: &DiagTarget) -> bool {
     if target.quic || !target.https {
         return false;
@@ -962,7 +962,7 @@ pub fn score_by_service(
                 .map(|(_, s)| *s)
                 .max()
                 .unwrap_or(0);
-            // Apex youtube.com may fail while CDN/API still proves the path.
+            
             let pass_best = critical_best.max(signal_best);
 
             let soft_scores: Vec<u32> = scores
@@ -986,7 +986,7 @@ pub fn score_by_service(
         })
         .collect();
 
-    // Only services that have at least one critical/signal host participate.
+    
     let gated: Vec<&ServiceScore> = services
         .iter()
         .filter(|s| {
@@ -1023,7 +1023,7 @@ fn alt_suffix_number(name_lower: &str) -> Option<u32> {
     digits.parse().ok()
 }
 
-/// Prefer Flowseal 2.x recommended modes first (FAKE TLS AUTO ALT4 / ALT14 family).
+
 pub fn strategy_prior_bonus(name: &str) -> i32 {
     let l = name.to_ascii_lowercase();
     if l.contains("exp") {
@@ -1036,7 +1036,7 @@ pub fn strategy_prior_bonus(name: &str) -> i32 {
             Some(2) => 4,
             Some(1) => 3,
             Some(_) => 3,
-            None => 4, // plain FAKE TLS AUTO
+            None => 4, 
         };
     }
     if l.contains("simple fake") {
@@ -1048,7 +1048,7 @@ pub fn strategy_prior_bonus(name: &str) -> i32 {
         };
     }
     match alt_suffix_number(&l) {
-        Some(n) if n >= 10 => 2, // ALT10–ALT14 (2.0 additions)
+        Some(n) if n >= 10 => 2, 
         Some(n) if n >= 4 => 1,
         _ => 0,
     }
@@ -1083,14 +1083,14 @@ pub fn rank_score_full(
             _ => -4,
         };
     }
-    // Soft CDN / googlevideo / QUIC path — stronger influence on zapret2 packs.
+    
     adjusted += (soft_score as i32 / 14).min(8);
     adjusted.clamp(0, 100) as u32
 }
 
 
 pub fn path_verdict_from_results(host_results: &[(DiagTarget, Vec<ProbeResult>)]) -> PathVerdict {
-    // Any working critical/signal host is enough — apex-all would false-fail YouTube.
+    
     let youtube_ok = host_results
         .iter()
         .filter(|(t, _)| t.service == "youtube" && (t.critical || is_pass_signal(t)))
@@ -1270,7 +1270,7 @@ mod tests {
             critical: true,
         };
 
-        // One YouTube apex down must not fail the service when another path works.
+        
         let pass = score_by_service(
             &[
                 (yt, vec![fail_probe("https")]),
@@ -1282,7 +1282,7 @@ mod tests {
         );
         assert!(pass.success);
 
-        // Apex down + CDN signal up = YouTube still passes (browser reality).
+        
         let via_cdn = score_by_service(
             &[
                 (yt, vec![fail_probe("https")]),
@@ -1347,7 +1347,7 @@ mod tests {
             .find(|s| s.service == "youtube")
             .unwrap()
             .score;
-        // Soft fail may trim rank a little, but must stay near critical_best.
+        
         assert!(yt_score >= 70, "yt_score={yt_score}");
     }
 

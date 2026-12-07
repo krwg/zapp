@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║          components/ui/Tooltip/Tooltip           ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import type { ReactNode } from 'react'
 import styles from './Tooltip.module.css'

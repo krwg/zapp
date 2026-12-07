@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║              pages/About/AboutPage               ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { Bug, ExternalLink } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -176,7 +176,7 @@ export function AboutPage() {
       body,
       labels: 'bug',
     })
-    const url = `https://github.com/krwg/zapp/issues/new?${params.toString()}`
+    const url = `https:
     const { getApi } = await import('@/api/client')
     try {
       await getApi().openExternalUrl(url)

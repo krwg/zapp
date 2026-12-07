@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                      state                       ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
@@ -29,9 +29,9 @@ pub struct AppState {
     diag_pending: Mutex<Option<bool>>,
 
     diag_gate: Mutex<()>,
-    /// Throttle helper/OS status IPC on frequent `get_snapshot` polls.
+    
     last_os_refresh: Mutex<Option<std::time::Instant>>,
-    /// Throttle conflict ToolHelp scans between snapshot polls.
+    
     conflict_cache: Mutex<(Option<std::time::Instant>, Vec<String>)>,
 }
 
@@ -149,7 +149,7 @@ impl AppState {
             })
         };
 
-        // Collect engine/update fields before taking `inner` to avoid lock inversion.
+        
         let layout = self.engine.layout();
         let engine_status = self.engine.status();
         let engine_strategy = self.engine.active_strategy();

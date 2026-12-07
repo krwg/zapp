@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                     commands                     ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -233,8 +233,8 @@ pub fn open_external_url(url: String) -> AppResult<()> {
     }
     #[cfg(windows)]
     {
-        // Prefer ShellExecute — `cmd /C start` breaks on `&` in query strings
-        // and WebView `target=_blank` can take down the window.
+        
+        
         match crate::win32::shell_execute_open(url) {
             Ok(()) => return Ok(()),
             Err(e) => log::warn!("ShellExecute open failed ({e}), falling back to cmd start"),

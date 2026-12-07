@@ -1,6 +1,4 @@
-/* ╔════════════════════════════════════════════════════╗
- * ║  components/domain/UpdateCard/UpdateCard.module  ║
- * ╚════════════════════════════════════════════════════╝ */
+
 
 .card {
   background: var(--bg-surface);

@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║           pages/Profiles/ProfilesPage            ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { useMemo, useState } from 'react'
 import { Download, Plus, Upload } from 'lucide-react'

@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║         components/ui/Markdown/Markdown          ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import type { MouseEvent, ReactNode } from 'react'
 import { openExternal } from '@/utils/openExternal'
@@ -86,7 +86,7 @@ function isTableRow(line: string): boolean {
   const t = line.trim()
   if (!t.includes('|')) return false
   if (isTableSeparator(t)) return false
-  // At least one pipe that separates cells (not a lone leading/trailing edge).
+  
   const cells = splitTableRow(t)
   return cells.length >= 2
 }
@@ -99,7 +99,7 @@ function splitTableRow(line: string): string[] {
 }
 
 export function Markdown({ source, compact }: MarkdownProps) {
-  // Guard against pathological release bodies from upstream packs.
+  
   const clipped =
     source.length > 24_000 ? `${source.slice(0, 24_000).trimEnd()}\n\n…` : source
   const raw = clipped.replace(/\r\n/g, '\n')
@@ -147,7 +147,6 @@ export function Markdown({ source, compact }: MarkdownProps) {
       continue
     }
 
-    // Blockquote / GitHub callout
     if (trimmed.startsWith('>')) {
       const buf: string[] = []
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -178,7 +177,6 @@ export function Markdown({ source, compact }: MarkdownProps) {
       continue
     }
 
-    // Lists (ul / ol) — consecutive items
     const firstItem = listItem(trimmed)
     if (firstItem) {
       const ordered = firstItem.ordered
@@ -186,7 +184,7 @@ export function Markdown({ source, compact }: MarkdownProps) {
       while (i < lines.length) {
         const t = lines[i].trim()
         if (!t) {
-          // blank inside list ends it
+          
           break
         }
         const item = listItem(t)
@@ -205,21 +203,20 @@ export function Markdown({ source, compact }: MarkdownProps) {
       continue
     }
 
-    // Horizontal rule
+    
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
       nodes.push(<hr key={key++} className={styles.hr} />)
       i += 1
       continue
     }
 
-    // GFM tables: header + separator + body rows
     if (
       isTableRow(trimmed) &&
       i + 1 < lines.length &&
       isTableSeparator(lines[i + 1].trim())
     ) {
       const header = splitTableRow(trimmed)
-      i += 2 // skip header + separator
+      i += 2 
       const body: string[][] = []
       while (i < lines.length) {
         const t = lines[i].trim()
@@ -253,7 +250,6 @@ export function Markdown({ source, compact }: MarkdownProps) {
       continue
     }
 
-    // Paragraph (merge soft-wrapped consecutive non-special lines)
     const para: string[] = [trimmed]
     i += 1
     while (i < lines.length) {

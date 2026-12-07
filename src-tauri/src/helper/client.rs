@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                  helper/client                   ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
@@ -248,7 +248,7 @@ pub fn ensure_helper(app_data: &Path) -> Result<(), EngineFault> {
         return Ok(());
     }
 
-    // Avoid multi-second connect timeouts when no helper is listening.
+    
     if helper_pipe_alive_quick() {
         request_shutdown(&token);
     }
