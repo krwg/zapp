@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                  api/mockClient                  ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { MOCK_SNAPSHOT } from '@/data/mock/snapshot'
 import type {
@@ -374,6 +374,11 @@ export const mockApi: ZappApi = {
 
   async openExternalUrl(_url) {
     await delay(50)
+  },
+
+  async exportDiagnosticsReport(format) {
+    await delay(80)
+    return `C:\\mock\\zapp-smart-check.${format}`
   },
 
   async getRecentErrors() {

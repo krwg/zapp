@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                    api/types                     ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import type {
   AppSettings,
@@ -34,6 +34,7 @@ export interface ZappApi {
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings>
   setTheme(mode: ThemeMode): Promise<ThemeMode>
   openExternalUrl(url: string): Promise<void>
+  exportDiagnosticsReport(format: 'md' | 'txt' | 'pdf'): Promise<string>
   getRecentErrors(): Promise<string[]>
   getBugReportBundle(): Promise<BugReportBundle>
   importEnginePack(): Promise<UpdateChannel>

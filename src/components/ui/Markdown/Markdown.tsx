@@ -2,12 +2,23 @@
 // ║         components/ui/Markdown/Markdown          ║
 // ╚════════════════════════════════════════════════════╝
 
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
+import { openExternal } from '@/utils/openExternal'
 import styles from './Markdown.module.css'
 
 interface MarkdownProps {
   source: string
   compact?: boolean
+}
+
+function cleanUrl(raw: string): string {
+  return raw.replace(/[),.;:!?'"\]]+$/g, '')
+}
+
+function onExternalClick(e: MouseEvent<HTMLAnchorElement>, url: string) {
+  e.preventDefault()
+  e.stopPropagation()
+  void openExternal(url)
 }
 
 function inline(text: string): ReactNode[] {
@@ -28,9 +39,15 @@ function inline(text: string): ReactNode[] {
     } else if (token.startsWith('**')) {
       parts.push(<strong key={key++}>{token.slice(2, -2)}</strong>)
     } else {
+      const href = cleanUrl(token)
       parts.push(
-        <a key={key++} href={token} target="_blank" rel="noreferrer">
-          {token.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+        <a
+          key={key++}
+          href={href}
+          rel="noreferrer"
+          onClick={(e) => onExternalClick(e, href)}
+        >
+          {href.replace(/^https?:\/\//, '').replace(/\/$/, '')}
         </a>,
       )
     }
@@ -82,7 +99,10 @@ function splitTableRow(line: string): string[] {
 }
 
 export function Markdown({ source, compact }: MarkdownProps) {
-  const raw = source.replace(/\r\n/g, '\n')
+  // Guard against pathological release bodies from upstream packs.
+  const clipped =
+    source.length > 24_000 ? `${source.slice(0, 24_000).trimEnd()}\n\n…` : source
+  const raw = clipped.replace(/\r\n/g, '\n')
   const lines = raw.split('\n')
   const nodes: ReactNode[] = []
   let key = 0

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { ChevronDown, Download, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/Button/Button'
 import { Markdown, markdownPreview } from '@/components/ui/Markdown/Markdown'
@@ -8,6 +8,7 @@ import { useLocale } from '@/context/LocaleContext'
 import type { MessageKey } from '@/i18n'
 import type { UpdateChannel, UpdateChannelStatus } from '@/types'
 import { formatRelative } from '@/utils/format'
+import { openExternal } from '@/utils/openExternal'
 import { formatVersion } from '@/utils/version'
 import styles from './UpdateCard.module.css'
 
@@ -71,7 +72,8 @@ function defaultRepoUrl(id: UpdateChannel['id']): string {
 export function UpdateCard({ channel, busy, onUpdate }: UpdateCardProps) {
   const { t, locale } = useLocale()
   const isError = channel.status === 'error'
-  const [openNotes, setOpenNotes] = useState(true)
+  
+  const [openNotes, setOpenNotes] = useState(false)
   const meta = statusMeta(channel.status, t)
   const copy = channelCopy(channel.id, t)
   const inProgress = channel.status === 'downloading' || channel.status === 'installing'
@@ -84,6 +86,11 @@ export function UpdateCard({ channel, busy, onUpdate }: UpdateCardProps) {
     !inProgress &&
     channel.status !== 'up_to_date' &&
     (channel.status === 'available' || channel.status === 'error')
+
+  const openRepo = (e: MouseEvent) => {
+    e.preventDefault()
+    void openExternal(repoUrl)
+  }
 
   return (
     <section className={styles.card}>
@@ -139,12 +146,7 @@ export function UpdateCard({ channel, busy, onUpdate }: UpdateCardProps) {
         <p className={styles.notesPreview}>{t('updates.noNotes')}</p>
       )}
 
-      <a
-        className={styles.repoLink}
-        href={repoUrl}
-        target="_blank"
-        rel="noreferrer"
-      >
+      <a className={styles.repoLink} href={repoUrl} rel="noreferrer" onClick={openRepo}>
         <ExternalLink size={14} />
         {t('updates.openGithub')}
       </a>

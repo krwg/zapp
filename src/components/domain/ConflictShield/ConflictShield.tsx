@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║   components/domain/ConflictShield               ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { Button } from '@/components/ui/Button/Button'
 import { useLocale } from '@/context/LocaleContext'

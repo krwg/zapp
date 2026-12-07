@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║  components/domain/SettingsGroup/SettingsGroup   ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import type { ReactNode } from 'react'
 import styles from './SettingsGroup.module.css'

@@ -187,6 +187,11 @@ export const en = {
     progress: 'Progress',
     results: 'Results',
     workingOf: '{working} working of {total}',
+    exportMd: 'Save .md',
+    exportTxt: 'Save .txt',
+    exportPdf: 'Save PDF',
+    exportDone: 'Report saved',
+    exportFailed: 'Could not save the report',
     currentMode: 'Current mode:',
     demo: 'Demo data',
     empty: 'No results yet. Start a check to pick the best mode.',
@@ -252,7 +257,7 @@ export const en = {
     importDone: 'Engine pack installed from a local archive.',
     modelTitle: 'How updates work',
     modelBody:
-      'The app updates from GitHub krwg/zapp. The bypass pack updates from Flowseal releases. With Auto-check / Auto-install on, this happens at startup.',
+      'The app updates from GitHub krwg/zapp. The bypass pack updates from Flowseal releases. Auto-install applies to the app only — Engine updates stay manual.',
     modelHintLabel: 'About updates',
     current: 'Installed',
     latest: 'Latest',
@@ -443,11 +448,11 @@ export const en = {
     updatesLabel: 'How updates work',
     updatesTitle: 'Two update channels',
     updatesBody:
-      'App is the zapp client (GitHub krwg/zapp). Engine is the Flowseal pack (winws2 / zapret2, strategies, and lists in one update). Auto-check and auto-install live in Settings and run at startup.',
+      'App is the zapp client (GitHub krwg/zapp). Engine is the Flowseal pack (winws2 / zapret2, strategies, and lists). Auto-install updates the app only; Engine stays on your installed pack until you press Update.',
     smartCheckLabel: 'How the check runs',
     smartCheckTitle: 'Smart check flow',
     smartCheckBody:
-      'Modes are tested one by one against several YouTube and Discord endpoints (site, gateway, media, CDN, API, QUIC/UDP). The score weighs critical reachability, soft checks, and latency. Fast mode stops on a strong pass; Thorough compares nearly all modes.',
+      'Modes are tested against YouTube and Discord (site, gateway, media, CDN, googlevideo, API, QUIC/UDP). Soft video/CDN path weighs more on zapret2 packs. Fast stops on a strong pass; Thorough ranks more modes including ALT4/ALT14.',
     resultsLabel: 'How to read the ranking',
     resultsTitle: 'Check results',
     resultsBody:

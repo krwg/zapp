@@ -11,6 +11,7 @@ mod history;
 mod model;
 mod network;
 mod persist;
+mod report;
 mod state;
 mod tray;
 mod util;
@@ -248,6 +249,7 @@ pub fn run() {
             commands::set_theme,
             commands::run_preflight,
             commands::reset_engine,
+            commands::export_diagnostics_report,
             commands::open_external_url,
             commands::get_recent_errors,
             commands::get_bug_report_bundle,

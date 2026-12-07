@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║ nts/domain/DiagnosticProgress/DiagnosticProgress ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { CircleStop, Play, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/Button/Button'

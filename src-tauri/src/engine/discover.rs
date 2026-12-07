@@ -185,11 +185,21 @@ pub fn scan_strategy_profiles(root: &Path) -> Vec<crate::model::Profile> {
             .cmp(b.file_stem().unwrap_or_default())
     });
 
-    let has_fake_tls = bats.iter().any(|p| {
-        p.file_stem()
-            .and_then(|s| s.to_str())
-            .is_some_and(|n| n.eq_ignore_ascii_case("general (FAKE TLS AUTO)"))
-    });
+    let prefer_default = [
+        "general (FAKE TLS AUTO ALT4)",
+        "general (FAKE TLS AUTO)",
+        "general (ALT14)",
+    ];
+    let default_name = prefer_default
+        .iter()
+        .find(|want| {
+            bats.iter().any(|p| {
+                p.file_stem()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|n| n.eq_ignore_ascii_case(want))
+            })
+        })
+        .copied();
 
     let updated = now_iso();
     bats.into_iter()
@@ -201,8 +211,9 @@ pub fn scan_strategy_profiles(root: &Path) -> Vec<crate::model::Profile> {
                 .unwrap_or("strategy")
                 .to_string();
             let kind = classify_kind(&name);
-            let is_default = name.eq_ignore_ascii_case("general (FAKE TLS AUTO)")
-                || (idx == 0 && !has_fake_tls);
+            let is_default = default_name
+                .is_some_and(|d| name.eq_ignore_ascii_case(d))
+                || (idx == 0 && default_name.is_none());
             Profile {
                 id: format!("strategy-{}", sanitize_id(&name)),
                 name: name.clone(),
@@ -258,6 +269,12 @@ fn tags_for(name: &str) -> Vec<String> {
     }
     if lower.contains("alt") {
         tags.push("alt".into());
+    }
+    if lower.contains("alt14") || lower.contains("alt4") {
+        tags.push("zapret2".into());
+    }
+    if lower.contains("simple") {
+        tags.push("simple".into());
     }
     if lower.contains("exp") {
         tags.push("experimental".into());

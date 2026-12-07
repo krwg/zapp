@@ -68,57 +68,31 @@ pub struct DiagTarget {
 
 pub fn diag_targets() -> Vec<DiagTarget> {
     vec![
-        DiagTarget {
-            service: "youtube",
-            host: "youtube.com",
-            port: 443,
-            https: true,
-            quic: false,
-            critical: true,
-        },
+        // Apex often DPI-blocked while the player still works via CDN/API — soft only.
         DiagTarget {
             service: "youtube",
             host: "www.youtube.com",
             port: 443,
             https: true,
             quic: false,
-            critical: true,
+            critical: false,
         },
-
+        // CDN / API — real "YouTube works" signals for Smart check.
         DiagTarget {
             service: "youtube",
             host: "i.ytimg.com",
             port: 443,
             https: true,
             quic: false,
-            critical: false,
+            critical: true,
         },
-
         DiagTarget {
             service: "youtube",
             host: "youtubei.googleapis.com",
             port: 443,
             https: true,
             quic: false,
-            critical: false,
-        },
-
-        DiagTarget {
-            service: "youtube",
-            host: "googlevideo.com",
-            port: 443,
-            https: true,
-            quic: false,
-            critical: false,
-        },
-
-        DiagTarget {
-            service: "youtube",
-            host: "www.youtube.com",
-            port: 443,
-            https: false,
-            quic: true,
-            critical: false,
+            critical: true,
         },
         DiagTarget {
             service: "discord",
@@ -136,14 +110,14 @@ pub fn diag_targets() -> Vec<DiagTarget> {
             quic: false,
             critical: true,
         },
-
+        // Voice/media — soft ranking only.
         DiagTarget {
             service: "discord",
             host: "discord.media",
             port: 2053,
             https: false,
             quic: false,
-            critical: true,
+            critical: false,
         },
         DiagTarget {
             service: "discord",
@@ -153,22 +127,12 @@ pub fn diag_targets() -> Vec<DiagTarget> {
             quic: false,
             critical: false,
         },
-
         DiagTarget {
             service: "discord",
             host: "stun.cloudflare.com",
             port: 3478,
             https: false,
             quic: false,
-            critical: false,
-        },
-
-        DiagTarget {
-            service: "discord",
-            host: "discord.com",
-            port: 443,
-            https: false,
-            quic: true,
             critical: false,
         },
     ]
@@ -578,14 +542,16 @@ fn shared_https_client() -> &'static reqwest::blocking::Client {
         reqwest::blocking::Client::builder()
             .timeout(Duration::from_millis(1100))
             .connect_timeout(Duration::from_millis(700))
-            .redirect(reqwest::redirect::Policy::none())
+            .redirect(reqwest::redirect::Policy::limited(3))
             .no_proxy()
             .pool_max_idle_per_host(4)
-            .user_agent("zapp/0.2")
+            .user_agent(PROBE_UA)
             .build()
             .expect("https client")
     })
 }
+
+const PROBE_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 fn build_https_client(host: &str, addrs: &[SocketAddr], timeout: Duration) -> Result<reqwest::blocking::Client, String> {
     if addrs.is_empty() {
@@ -597,10 +563,10 @@ fn build_https_client(host: &str, addrs: &[SocketAddr], timeout: Duration) -> Re
     let mut builder = reqwest::blocking::Client::builder()
         .timeout(timeout)
         .connect_timeout(timeout.min(Duration::from_millis(700)))
-        .redirect(reqwest::redirect::Policy::none())
+        .redirect(reqwest::redirect::Policy::limited(3))
         .no_proxy()
         .pool_max_idle_per_host(0)
-        .user_agent("zapp/0.2");
+        .user_agent(PROBE_UA);
 
 
     let https_addrs: Vec<SocketAddr> = prefer_ipv4(
@@ -668,13 +634,22 @@ fn probe_https_addrs(host: &str, addrs: &[SocketAddr], timeout: Duration) -> Pro
                 weight: 3,
             }
         }
-        Err(e) => ProbeResult {
-            ok: false,
-            latency_ms: None,
-            note: format!("HTTPS failed: {e}"),
-            protocol: "https",
-            weight: 3,
-        },
+        Err(e) => {
+            // Keep notes short / ASCII — long reqwest URLs break PDF WinAnsi text.
+            let raw = e.to_string();
+            let brief = raw
+                .split(" for url")
+                .next()
+                .unwrap_or("request failed")
+                .trim();
+            ProbeResult {
+                ok: false,
+                latency_ms: None,
+                note: format!("HTTPS failed: {brief}"),
+                protocol: "https",
+                weight: 3,
+            }
+        }
     }
 }
 
@@ -786,12 +761,9 @@ pub fn probe_resolved_parallel(
                 if cancelled(&ext) {
                     abort.store(true, Ordering::Relaxed);
                 }
-                let probes = probe_matrix_resolved(item, timeout, Some(&abort));
-                let host_ok = score_probes(&probes) >= 55 || probes.iter().any(|p| p.ok);
-
-                if !host_ok && probes.iter().all(|p| !p.ok) {
-                    abort.store(true, Ordering::Relaxed);
-                }
+                // Do not abort sibling critical hosts on a single failure — that
+                // cascades into false "all modes fail" when one endpoint is flaky.
+                let probes = probe_matrix_resolved(item, timeout, None);
                 if cancelled(&ext) {
                     abort.store(true, Ordering::Relaxed);
                 }
@@ -826,13 +798,15 @@ pub fn probe_resolved_parallel(
         return critical_results;
     }
 
-    let critical_failed = critical_results.iter().any(|(_, probes)| {
-        probes.is_empty() || probes.iter().all(|p| !p.ok)
-    });
+    // Soft probes still run if at least one critical host answered — they refine
+    // ranking (CDN / googlevideo / QUIC) without gating the whole batch.
+    let any_critical_ok = critical_results
+        .iter()
+        .any(|(_, probes)| probes.iter().any(|p| p.ok));
 
     let mut out = critical_results;
 
-    if !critical_failed && !soft.is_empty() && !cancelled(&external_cancel) {
+    if any_critical_ok && !soft.is_empty() && !cancelled(&external_cancel) {
         let soft_results: Vec<(DiagTarget, Vec<ProbeResult>)> = thread::scope(|scope| {
             let mut handles = Vec::with_capacity(soft.len());
             for item in &soft {
@@ -847,14 +821,14 @@ pub fn probe_resolved_parallel(
                 .collect()
         });
         out.extend(soft_results);
-    } else if critical_failed {
+    } else if !any_critical_ok {
         for item in soft {
             out.push((
                 item.target,
                 vec![ProbeResult {
                     ok: false,
                     latency_ms: None,
-                    note: "Skipped after critical failure".into(),
+                    note: "Skipped — no critical host reachable".into(),
                     protocol: "skip",
                     weight: 1,
                 }],
@@ -865,13 +839,18 @@ pub fn probe_resolved_parallel(
 
     let mut ordered = Vec::with_capacity(resolved.len());
     for item in resolved {
-        if let Some(found) = out.iter().find(|(t, _)| t.host == item.target.host && t.port == item.target.port) {
+        if let Some(found) = out.iter().find(|(t, _)| {
+            t.host == item.target.host
+                && t.port == item.target.port
+                && t.https == item.target.https
+                && t.quic == item.target.quic
+        }) {
             ordered.push(found.clone());
         }
     }
 
     log::info!(
-        "timing probe_batch: {:.0}ms critical_failed={critical_failed}",
+        "timing probe_batch: {:.0}ms any_critical_ok={any_critical_ok}",
         t0.elapsed().as_secs_f64() * 1000.0
     );
     ordered
@@ -932,54 +911,91 @@ pub struct AdaptiveScore {
 }
 
 
+/// Hosts that prove a service works even when the marketing apex is DPI-blocked.
+pub fn is_pass_signal(target: &DiagTarget) -> bool {
+    if target.quic || !target.https {
+        return false;
+    }
+    match target.service {
+        "youtube" => {
+            target.host.contains("ytimg")
+                || target.host.contains("youtubei")
+                || target.host.contains("ggpht")
+                || target.host.contains("jnn-pa")
+        }
+        "discord" => {
+            target.host.contains("cdn.discordapp") || target.host.contains("discordapp.com")
+        }
+        _ => false,
+    }
+}
+
 pub fn score_by_service(
     host_results: &[(DiagTarget, Vec<ProbeResult>)],
     pass_threshold: u32,
 ) -> AdaptiveScore {
     let mut all_probes = Vec::new();
-    let mut by_service: Vec<(&str, Vec<(bool, u32)>)> = Vec::new();
+    let mut by_service: Vec<(&str, Vec<(DiagTarget, u32)>)> = Vec::new();
 
     for (target, probes) in host_results {
         all_probes.extend(probes.iter().cloned());
         let host_score = score_probes(probes);
         if let Some((_, scores)) = by_service.iter_mut().find(|(s, _)| *s == target.service) {
-            scores.push((target.critical, host_score));
+            scores.push((*target, host_score));
         } else {
-            by_service.push((target.service, vec![(target.critical, host_score)]));
+            by_service.push((target.service, vec![(*target, host_score)]));
         }
     }
 
     let services: Vec<ServiceScore> = by_service
         .into_iter()
         .map(|(service, scores)| {
-            let critical: Vec<u32> = scores
+            let critical_best = scores
                 .iter()
-                .filter(|(critical, _)| *critical)
+                .filter(|(t, _)| t.critical)
                 .map(|(_, s)| *s)
-                .collect();
-            let soft: Vec<u32> = scores
+                .max()
+                .unwrap_or(0);
+            let signal_best = scores
                 .iter()
-                .filter(|(critical, _)| !*critical)
+                .filter(|(t, _)| is_pass_signal(t))
                 .map(|(_, s)| *s)
-                .collect();
+                .max()
+                .unwrap_or(0);
+            // Apex youtube.com may fail while CDN/API still proves the path.
+            let pass_best = critical_best.max(signal_best);
 
-            let critical_floor = critical.iter().copied().min().unwrap_or(0);
-            let soft_avg = if soft.is_empty() {
-                critical_floor
+            let soft_scores: Vec<u32> = scores
+                .iter()
+                .filter(|(t, _)| !t.critical && !is_pass_signal(t))
+                .map(|(_, s)| *s)
+                .collect();
+            let soft_avg = if soft_scores.is_empty() {
+                pass_best
             } else {
-                soft.iter().sum::<u32>() / soft.len() as u32
+                soft_scores.iter().sum::<u32>() / soft_scores.len() as u32
             };
 
-            let score = ((critical_floor * 75) + (soft_avg * 25)) / 100;
+            let blended = ((pass_best * 85) + (soft_avg * 15)) / 100;
+            let score = blended.max(pass_best.saturating_mul(70) / 100);
             ServiceScore {
                 service: service.into(),
                 score,
-                ok: critical_floor >= pass_threshold,
+                ok: pass_best >= pass_threshold,
             }
         })
         .collect();
 
-    let success = !services.is_empty() && services.iter().all(|s| s.ok);
+    // Only services that have at least one critical/signal host participate.
+    let gated: Vec<&ServiceScore> = services
+        .iter()
+        .filter(|s| {
+            host_results.iter().any(|(t, _)| {
+                t.service == s.service && (t.critical || is_pass_signal(t))
+            })
+        })
+        .collect();
+    let success = !gated.is_empty() && gated.iter().all(|s| s.ok);
     let score = if services.is_empty() {
         0
     } else {
@@ -995,16 +1011,46 @@ pub fn score_by_service(
 }
 
 
+fn alt_suffix_number(name_lower: &str) -> Option<u32> {
+    let Some(idx) = name_lower.rfind("alt") else {
+        return None;
+    };
+    let rest = name_lower[idx + 3..].trim_start_matches(|c: char| c == ' ' || c == ')');
+    if rest.is_empty() || rest.starts_with(')') {
+        return Some(1);
+    }
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    digits.parse().ok()
+}
+
+/// Prefer Flowseal 2.x recommended modes first (FAKE TLS AUTO ALT4 / ALT14 family).
 pub fn strategy_prior_bonus(name: &str) -> i32 {
     let l = name.to_ascii_lowercase();
-    if l.contains("fake tls auto") && !l.contains("alt") && !l.contains("exp") {
-        3
-    } else if l.contains("fake tls auto") {
-        1
-    } else if l.contains("exp") {
-        -2
-    } else {
-        0
+    if l.contains("exp") {
+        return -2;
+    }
+    if l.contains("fake tls auto") {
+        return match alt_suffix_number(&l) {
+            Some(4) => 6,
+            Some(3) => 5,
+            Some(2) => 4,
+            Some(1) => 3,
+            Some(_) => 3,
+            None => 4, // plain FAKE TLS AUTO
+        };
+    }
+    if l.contains("simple fake") {
+        return match alt_suffix_number(&l) {
+            Some(2) => 2,
+            Some(1) => 1,
+            None => 2,
+            _ => 1,
+        };
+    }
+    match alt_suffix_number(&l) {
+        Some(n) if n >= 10 => 2, // ALT10–ALT14 (2.0 additions)
+        Some(n) if n >= 4 => 1,
+        _ => 0,
     }
 }
 
@@ -1037,23 +1083,27 @@ pub fn rank_score_full(
             _ => -4,
         };
     }
-
-    adjusted += (soft_score as i32 / 20).min(5);
+    // Soft CDN / googlevideo / QUIC path — stronger influence on zapret2 packs.
+    adjusted += (soft_score as i32 / 14).min(8);
     adjusted.clamp(0, 100) as u32
 }
 
 
 pub fn path_verdict_from_results(host_results: &[(DiagTarget, Vec<ProbeResult>)]) -> PathVerdict {
+    // Any working critical/signal host is enough — apex-all would false-fail YouTube.
     let youtube_ok = host_results
         .iter()
-        .filter(|(t, _)| t.critical && t.service == "youtube")
-        .all(|(_, probes)| probes.iter().any(|p| p.ok));
+        .filter(|(t, _)| t.service == "youtube" && (t.critical || is_pass_signal(t)))
+        .any(|(_, probes)| probes.iter().any(|p| p.ok));
     let discord_web_ok = host_results
         .iter()
         .filter(|(t, _)| {
-            t.critical && t.service == "discord" && !t.quic && t.port != 3478
+            t.service == "discord"
+                && (t.critical || is_pass_signal(t))
+                && !t.quic
+                && t.port != 3478
         })
-        .all(|(_, probes)| probes.iter().any(|p| p.ok));
+        .any(|(_, probes)| probes.iter().any(|p| p.ok));
     let voice_probes: Vec<&ProbeResult> = host_results
         .iter()
         .filter(|(t, _)| {
@@ -1106,16 +1156,36 @@ pub fn watchdog_targets() -> Vec<DiagTarget> {
 }
 
 
+fn soft_host_weight(target: &DiagTarget) -> u32 {
+    if target.host.contains("googlevideo") {
+        4
+    } else if target.quic {
+        3
+    } else if target.host.contains("ytimg")
+        || target.host.contains("ggpht")
+        || target.host.contains("youtubei")
+        || target.host.contains("jnn-pa")
+    {
+        2
+    } else if target.port == 3478 {
+        2
+    } else {
+        1
+    }
+}
+
 pub fn soft_contribution(host_results: &[(DiagTarget, Vec<ProbeResult>)]) -> u32 {
-    let soft: Vec<u32> = host_results
-        .iter()
-        .filter(|(t, _)| !t.critical)
-        .map(|(_, probes)| score_probes(probes))
-        .collect();
-    if soft.is_empty() {
+    let mut weighted = 0u32;
+    let mut wsum = 0u32;
+    for (target, probes) in host_results.iter().filter(|(t, _)| !t.critical) {
+        let w = soft_host_weight(target);
+        weighted += score_probes(probes).saturating_mul(w);
+        wsum += w;
+    }
+    if wsum == 0 {
         0
     } else {
-        soft.iter().sum::<u32>() / soft.len() as u32
+        weighted / wsum
     }
 }
 
@@ -1166,10 +1236,18 @@ mod tests {
     }
 
     #[test]
-    fn score_by_service_requires_all_critical() {
+    fn score_by_service_passes_on_best_critical() {
         let yt = DiagTarget {
             service: "youtube",
             host: "youtube.com",
+            port: 443,
+            https: true,
+            quic: false,
+            critical: true,
+        };
+        let yt2 = DiagTarget {
+            service: "youtube",
+            host: "www.youtube.com",
             port: 443,
             https: true,
             quic: false,
@@ -1181,7 +1259,7 @@ mod tests {
             port: 443,
             https: true,
             quic: false,
-            critical: false,
+            critical: true,
         };
         let disc = DiagTarget {
             service: "discord",
@@ -1192,21 +1270,35 @@ mod tests {
             critical: true,
         };
 
+        // One YouTube apex down must not fail the service when another path works.
         let pass = score_by_service(
             &[
-                (yt, vec![ok_probe("https", 3, 80)]),
+                (yt, vec![fail_probe("https")]),
+                (yt2, vec![ok_probe("https", 3, 80)]),
                 (yt_cdn, vec![fail_probe("https")]),
                 (disc, vec![ok_probe("https", 3, 90)]),
             ],
             55,
         );
         assert!(pass.success);
-        assert!(pass.score < 100);
+
+        // Apex down + CDN signal up = YouTube still passes (browser reality).
+        let via_cdn = score_by_service(
+            &[
+                (yt, vec![fail_probe("https")]),
+                (yt2, vec![fail_probe("https")]),
+                (yt_cdn, vec![ok_probe("https", 3, 50)]),
+                (disc, vec![ok_probe("https", 3, 90)]),
+            ],
+            55,
+        );
+        assert!(via_cdn.success);
 
         let fail = score_by_service(
             &[
                 (yt, vec![fail_probe("https")]),
-                (yt_cdn, vec![ok_probe("https", 3, 50)]),
+                (yt2, vec![fail_probe("https")]),
+                (yt_cdn, vec![fail_probe("https")]),
                 (disc, vec![ok_probe("https", 3, 90)]),
             ],
             55,
@@ -1215,9 +1307,67 @@ mod tests {
     }
 
     #[test]
+    fn soft_failures_do_not_veto_critical_pass() {
+        let yt = DiagTarget {
+            service: "youtube",
+            host: "youtube.com",
+            port: 443,
+            https: true,
+            quic: false,
+            critical: true,
+        };
+        let soft = DiagTarget {
+            service: "youtube",
+            host: "googlevideo.com",
+            port: 443,
+            https: false,
+            quic: true,
+            critical: false,
+        };
+        let disc = DiagTarget {
+            service: "discord",
+            host: "discord.com",
+            port: 443,
+            https: true,
+            quic: false,
+            critical: true,
+        };
+        let scored = score_by_service(
+            &[
+                (yt, vec![ok_probe("https", 3, 40)]),
+                (soft, vec![fail_probe("quic")]),
+                (disc, vec![ok_probe("https", 3, 50)]),
+            ],
+            55,
+        );
+        assert!(scored.success);
+        let yt_score = scored
+            .services
+            .iter()
+            .find(|s| s.service == "youtube")
+            .unwrap()
+            .score;
+        // Soft fail may trim rank a little, but must stay near critical_best.
+        assert!(yt_score >= 70, "yt_score={yt_score}");
+    }
+
+    #[test]
     fn rank_score_full_soft_breaks_ties() {
         let a = rank_score_full(70, "general (FAKE TLS AUTO)", Some(100), 20);
         let b = rank_score_full(70, "general (FAKE TLS AUTO)", Some(100), 80);
         assert!(b > a);
+    }
+
+    #[test]
+    fn flowseal2_priors_prefer_alt4() {
+        assert!(
+            strategy_prior_bonus("general (FAKE TLS AUTO ALT4)")
+                > strategy_prior_bonus("general (FAKE TLS AUTO)")
+        );
+        assert!(
+            strategy_prior_bonus("general (ALT14)")
+                > strategy_prior_bonus("general (ALT)")
+        );
+        assert!(strategy_prior_bonus("general (EXP)") < 0);
     }
 }

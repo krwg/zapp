@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║        components/ui/DataTable/DataTable         ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import type { ReactNode } from 'react'
 import styles from './DataTable.module.css'

@@ -79,6 +79,11 @@ description = "Hard-reset winws and WinDivert leftovers"
 commands.allow = ["reset_engine"]
 
 [[permission]]
+identifier = "allow-export-diagnostics-report"
+description = "Export Smart check results as Markdown, text, or PDF"
+commands.allow = ["export_diagnostics_report"]
+
+[[permission]]
 identifier = "allow-open-external-url"
 description = "Open https links (bug report, GitHub) in the system browser"
 commands.allow = ["open_external_url"]

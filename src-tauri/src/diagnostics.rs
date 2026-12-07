@@ -233,8 +233,18 @@ fn run_diagnostics_worker_inner(
         Duration::from_millis(store.settings.network_timeout_ms.max(900) as u64)
     };
     let targets = diag_targets();
-    let resolved = resolve_diag_targets(&targets);
-    let dns_ok = resolved.iter().any(|r| !r.addrs.is_empty());
+    let resolved_all = resolve_diag_targets(&targets);
+    // Fast: critical hosts only. Soft CDN/voice is Thorough ranking polish.
+    let resolved: Vec<_> = if matches!(mode, DiagnosticsMode::Fast) {
+        resolved_all
+            .iter()
+            .filter(|r| r.target.critical)
+            .cloned()
+            .collect()
+    } else {
+        resolved_all.clone()
+    };
+    let dns_ok = resolved_all.iter().any(|r| !r.addrs.is_empty());
     if !dns_ok {
         fail_run(
             &app,
@@ -259,10 +269,10 @@ fn run_diagnostics_worker_inner(
         if matches!(mode, DiagnosticsMode::Thorough) {
             if let Some((_, best_score)) = &best {
                 let remaining_exp_only = name.to_ascii_lowercase().contains("exp");
-                if *best_score >= 92 && tested >= 3 && remaining_exp_only {
+                if *best_score >= 90 && tested >= 4 && remaining_exp_only {
                     break;
                 }
-                if *best_score >= 96 && tested >= 5 {
+                if *best_score >= 94 && tested >= 6 {
                     break;
                 }
             }
@@ -293,14 +303,27 @@ fn run_diagnostics_worker_inner(
         }
 
         let host_results = if start_res.is_ok() {
-
-            thread::sleep(Duration::from_millis(150));
-            let budget = timeout.min(Duration::from_millis(1100));
+            // winws2 + Lua need longer than classic winws before DPI hooks are live.
+            let settle = match mode {
+                DiagnosticsMode::Fast => Duration::from_millis(200),
+                DiagnosticsMode::Thorough => Duration::from_millis(320),
+            };
+            thread::sleep(settle);
+            if !alive(&state, &run_id, &cancel) {
+                let _ = state.engine.stop();
+                bail(&app, &state, &run_id, &cancel, &snapshot);
+                return;
+            }
+            let budget = match mode {
+                DiagnosticsMode::Fast => timeout.min(Duration::from_millis(750)),
+                DiagnosticsMode::Thorough => timeout.min(Duration::from_millis(1100)),
+            };
             let t_probe = Instant::now();
             let results = probe_resolved_parallel(&resolved, budget, Some(cancel.clone()));
             log::info!(
-                "timing diag.probe('{name}'): {:.0}ms",
-                t_probe.elapsed().as_secs_f64() * 1000.0
+                "timing diag.probe('{name}'): {:.0}ms settle={:.0}ms",
+                t_probe.elapsed().as_secs_f64() * 1000.0,
+                settle.as_secs_f64() * 1000.0
             );
             results
         } else {
@@ -345,7 +368,8 @@ fn run_diagnostics_worker_inner(
         } else {
             rank_score_full(adaptive.score, &name, latency_min, soft_score)
         };
-        let success = !startup_failed && adaptive.success && score >= PASS_THRESHOLD;
+        // Pass/fail = critical hosts only. Soft CDN/QUIC score is ranking, not a veto.
+        let success = !startup_failed && adaptive.success;
         let latency_ms = latency_min;
 
         let service_summary = adaptive
@@ -364,7 +388,15 @@ fn run_diagnostics_worker_inner(
 
         let failed_hosts: Vec<&str> = host_results
             .iter()
-            .filter(|(t, probes)| t.critical && probes.iter().all(|p| !p.ok))
+            .filter(|(t, probes)| {
+                // Only list critical hosts that actually gate pass/fail for a weak service.
+                t.critical
+                    && probes.iter().all(|p| !p.ok)
+                    && adaptive
+                        .services
+                        .iter()
+                        .any(|s| s.service == t.service && !s.ok)
+            })
             .map(|(t, _)| t.host)
             .collect();
         let soft_fail_notes: Vec<String> = host_results
@@ -374,16 +406,9 @@ fn run_diagnostics_worker_inner(
                 probes.first().map(|p| format!("{} ({})", t.host, p.note))
             })
             .collect();
+        // Only warn when STUN itself failed — QUIC noise must not scare the user.
         let soft_udp_voice_gap = host_results.iter().any(|(t, probes)| {
-            !t.critical
-                && probes.iter().all(|p| !p.ok)
-                && probes.iter().any(|p| {
-                    p.protocol.contains("udp")
-                        || p.protocol.contains("stun")
-                        || p.protocol.contains("quic")
-                        || p.note.to_ascii_lowercase().contains("voice")
-                        || p.note.to_ascii_lowercase().contains("stun")
-                })
+            t.port == 3478 && probes.iter().all(|p| !p.ok)
         });
 
         let services: Vec<DiagnosticServiceScore> = adaptive
@@ -515,12 +540,18 @@ fn run_diagnostics_worker_inner(
                 _ => best = Some((name.clone(), score)),
             }
 
-            if matches!(mode, DiagnosticsMode::Fast) {
-                let strong = score >= 88 && soft_score >= 40;
-                let solid = score >= 92;
-                if strong || solid {
-                    break;
+            let best_score = best.as_ref().map(|(_, s)| *s).unwrap_or(0);
+            let stop = match mode {
+                // Fast: stop as soon as a solid mode exists.
+                DiagnosticsMode::Fast => {
+                    score >= 80 || (best_score >= 78 && tested >= 4)
                 }
+                // Thorough: still cover more, but don't grind every EXP/ALT if we
+                // already have several strong passes.
+                DiagnosticsMode::Thorough => best_score >= 84 && tested >= 10,
+            };
+            if stop {
+                break;
             }
         }
     }

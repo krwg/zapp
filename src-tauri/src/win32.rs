@@ -16,7 +16,7 @@ use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken}
 use windows_sys::Win32::UI::Shell::{
     ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW,
 };
-use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
+use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNORMAL};
 
 
 
@@ -79,6 +79,30 @@ pub enum ElevateError {
     Failed(String),
 }
 
+
+pub fn shell_execute_open(url: &str) -> Result<(), String> {
+    let file = wide_null(OsStr::new(url));
+    let verb = wide_null(OsStr::new("open"));
+    unsafe {
+        let mut info: SHELLEXECUTEINFOW = std::mem::zeroed();
+        info.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+        info.fMask = SEE_MASK_NOCLOSEPROCESS;
+        info.lpVerb = verb.as_ptr();
+        info.lpFile = file.as_ptr();
+        info.nShow = SW_SHOWNORMAL;
+        let ok = ShellExecuteExW(&mut info);
+        if ok == FALSE {
+            return Err(format!(
+                "ShellExecuteEx open failed (GetLastError={})",
+                GetLastError()
+            ));
+        }
+        if !info.hProcess.is_null() {
+            let _ = CloseHandle(info.hProcess);
+        }
+    }
+    Ok(())
+}
 
 pub fn shell_execute_runas(
     exe: &Path,

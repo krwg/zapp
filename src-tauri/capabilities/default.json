@@ -22,6 +22,7 @@
     "allow-set-theme",
     "allow-run-preflight",
     "allow-reset-engine",
+    "allow-export-diagnostics-report",
     "allow-open-external-url",
     "allow-get-recent-errors",
     "allow-get-bug-report-bundle",

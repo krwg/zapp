@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║              components/ui/Hint/Hint             ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { CircleHelp } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'

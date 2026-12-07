@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                    api/client                    ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { mockApi } from './mockClient'
 import { createTauriApi, isTauriRuntime } from './tauriClient'

@@ -189,6 +189,11 @@ export const ru: MessageTree = {
     progress: 'Прогресс',
     results: 'Результаты',
     workingOf: '{working} работают из {total}',
+    exportMd: 'Сохранить .md',
+    exportTxt: 'Сохранить .txt',
+    exportPdf: 'Сохранить PDF',
+    exportDone: 'Отчёт сохранён',
+    exportFailed: 'Не удалось сохранить отчёт',
     currentMode: 'Текущий режим:',
     demo: 'Демонстрационные данные',
     empty: 'Пока нет результатов. Запустите проверку, чтобы выбрать лучший режим.',
@@ -254,7 +259,7 @@ export const ru: MessageTree = {
     importDone: 'Пак движка установлен из локального архива.',
     modelTitle: 'Как устроены обновления',
     modelBody:
-      'Приложение берётся с GitHub krwg/zapp. Пакет обхода — с релизов Flowseal. При Auto-check / Auto-install это происходит при запуске.',
+      'Приложение берётся с GitHub krwg/zapp. Пакет обхода — с релизов Flowseal. Авто-установка касается только приложения; Engine обновляется вручную.',
     modelHintLabel: 'Про обновления',
     current: 'Установлено',
     latest: 'Доступно',
@@ -445,11 +450,11 @@ export const ru: MessageTree = {
     updatesLabel: 'Как устроены обновления',
     updatesTitle: 'Два канала обновлений',
     updatesBody:
-      'App — клиент zapp (GitHub krwg/zapp). Engine — пакет Flowseal (winws2 / zapret2, стратегии и списки одним обновлением). Авто-проверка и авто-установка включаются в Настройках и срабатывают при запуске.',
+      'App — клиент zapp (GitHub krwg/zapp). Engine — пакет Flowseal (winws2 / zapret2, стратегии и списки). Авто-установка обновляет только приложение; Engine остаётся на установленной версии, пока не нажмёте «Обновить».',
     smartCheckLabel: 'Как проходит проверка',
     smartCheckTitle: 'Сценарий Умной проверки',
     smartCheckBody:
-      'Проверка гоняет режимы по очереди: YouTube и Discord по нескольким адресам (сайт, шлюз, медиа, CDN, API, QUIC/UDP). Оценка учитывает критичные точки, мягкие проверки и отклик. В быстром режиме достаточно сильного рабочего варианта; в полном — сравниваются почти все режимы.',
+      'Режимы гоняются по YouTube и Discord (сайт, шлюз, медиа, CDN, googlevideo, API, QUIC/UDP). На zapret2 сильнее учитывается видео/CDN-путь. Быстрый режим останавливается на сильном проходе; полный сравнивает больше режимов, включая ALT4/ALT14.',
     resultsLabel: 'Как читать рейтинг',
     resultsTitle: 'Результаты проверки',
     resultsBody:

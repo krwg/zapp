@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║    components/domain/ServiceCard/ServiceCard     ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/Button/Button'

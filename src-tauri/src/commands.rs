@@ -210,13 +210,40 @@ pub fn reset_engine(state: State<'_, AppState>) -> AppResult<EngineStatus> {
 }
 
 #[tauri::command]
+pub fn export_diagnostics_report(
+    state: State<'_, AppState>,
+    format: crate::report::ReportFormat,
+) -> AppResult<String> {
+    let snap = state.snapshot();
+    let path = crate::report::export_diagnostics_report(
+        &snap.diagnostics,
+        &snap.system,
+        format,
+    )?;
+    Ok(path.display().to_string())
+}
+
+#[tauri::command]
 pub fn open_external_url(url: String) -> AppResult<()> {
+    let url = url.trim();
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err(crate::error::AppError::from(
+            "refused: only http(s) URLs can be opened",
+        ));
+    }
     #[cfg(windows)]
     {
+        // Prefer ShellExecute — `cmd /C start` breaks on `&` in query strings
+        // and WebView `target=_blank` can take down the window.
+        match crate::win32::shell_execute_open(url) {
+            Ok(()) => return Ok(()),
+            Err(e) => log::warn!("ShellExecute open failed ({e}), falling back to cmd start"),
+        }
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let quoted = format!("\"{url}\"");
         std::process::Command::new("cmd")
-            .args(["/C", "start", "", &url])
+            .args(["/C", "start", "", &quoted])
             .creation_flags(CREATE_NO_WINDOW)
             .spawn()
             .map_err(|e| crate::error::AppError::from(e.to_string()))?;

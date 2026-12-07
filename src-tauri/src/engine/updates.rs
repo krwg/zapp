@@ -58,6 +58,7 @@ impl UpdateManager {
     pub fn check_all(&self) -> AppResult<Vec<UpdateChannel>> {
         let flowseal = fetch_flowseal_latest();
         let zapp = fetch_zapp_latest();
+        let signed_probe = probe_signed_updater_manifest();
         let mut channels = self.channels.lock().expect("updates lock");
         channels.retain(|c| c.id != UpdateChannelId::Strategies);
         let now = now_iso();
@@ -76,9 +77,10 @@ impl UpdateManager {
                                 rel.tag_name
                             ))
                         });
-                        channel.release_notes = rel.body.clone().unwrap_or_else(|| {
-                            format!("Release {latest} from {FLOWSEAL_REPO} (winws2 / zapret2)")
-                        });
+                        channel.release_notes = release_notes_from_github(
+                            rel.body.as_deref(),
+                            &format!("Flowseal {latest}"),
+                        );
                         let missing = channel.current_version == "0.0.0"
                             || channel.current_version == "unknown";
                         channel.status = if missing
@@ -113,7 +115,7 @@ impl UpdateManager {
                             .body
                             .clone()
                             .unwrap_or_else(|| format!("Release {latest} from {ZAPP_REPO}"));
-                        match probe_signed_updater_manifest() {
+                        match &signed_probe {
                             Ok(Some(manifest_ver)) => {
                                 notes.push_str(&format!(
                                     "\n\nSigned updater manifest: latest.json present (v{manifest_ver})."
@@ -150,7 +152,12 @@ impl UpdateManager {
             }
         }
 
-        Ok(self.list())
+        // Do not call self.list() here: it re-locks `channels` and deadlocks.
+        Ok(channels
+            .iter()
+            .filter(|c| c.id != UpdateChannelId::Strategies)
+            .cloned()
+            .collect())
     }
 
     pub fn update_channel(
@@ -233,31 +240,22 @@ impl UpdateManager {
 
 
     pub fn auto_install_available(&self, app: Option<&AppHandle>) -> AppResult<Vec<UpdateOutcome>> {
+        // Engine packs stay manual: user confirms Flowseal major bumps (e.g. 1.x → 2.x).
+        // Application can still auto-install when the setting is on.
         let pending: Vec<UpdateChannelId> = self
             .list()
             .into_iter()
-            .filter(|c| c.status == UpdateChannelStatus::Available)
+            .filter(|c| {
+                c.status == UpdateChannelStatus::Available
+                    && matches!(c.id, UpdateChannelId::Application)
+            })
             .map(|c| c.id)
             .collect();
 
         let mut outcomes = Vec::new();
-        let mut engine_done = false;
-
         for id in pending {
-            match id {
-                UpdateChannelId::Engine | UpdateChannelId::Strategies => {
-                    if engine_done {
-                        continue;
-                    }
-                    outcomes.push(self.update_channel(UpdateChannelId::Engine, None)?);
-                    engine_done = true;
-                }
-                UpdateChannelId::Application => {
-                    outcomes.push(self.update_channel(UpdateChannelId::Application, app)?);
-                }
-            }
+            outcomes.push(self.update_channel(id, app)?);
         }
-
         Ok(outcomes)
     }
 
@@ -288,6 +286,16 @@ impl UpdateManager {
             .ok_or_else(|| AppError::from("No zip asset in Flowseal release"))?
             .clone();
         let version = release.version().to_string();
+        let release_notes = release_notes_from_github(
+            release.body.as_deref(),
+            &format!("Flowseal {version}"),
+        );
+        let release_url = release.html_url.clone().or_else(|| {
+            Some(format!(
+                "https://github.com/{FLOWSEAL_REPO}/releases/tag/{}",
+                release.tag_name
+            ))
+        });
 
         let downloads = self.app_data.join("downloads");
         fs::create_dir_all(&downloads).map_err(|e| AppError::from(e.to_string()))?;
@@ -306,7 +314,13 @@ impl UpdateManager {
             e
         })?;
 
-        self.install_flowseal_zip(&archive_path, Some(version), id)
+        self.install_flowseal_zip(
+            &archive_path,
+            Some(version),
+            id,
+            Some(release_notes),
+            release_url,
+        )
     }
 
 
@@ -323,7 +337,7 @@ impl UpdateManager {
                 }
             }
         }
-        self.install_flowseal_zip(archive, None, UpdateChannelId::Engine)
+        self.install_flowseal_zip(archive, None, UpdateChannelId::Engine, None, None)
     }
 
     fn install_flowseal_zip(
@@ -331,6 +345,8 @@ impl UpdateManager {
         archive_path: &Path,
         version_hint: Option<String>,
         id: UpdateChannelId,
+        release_notes: Option<String>,
+        release_url: Option<String>,
     ) -> AppResult<UpdateOutcome> {
         if let Err(e) = crate::engine::integrity::verify_zip_sanity(archive_path) {
             self.mark_error(id, e.to_string());
@@ -426,6 +442,14 @@ impl UpdateManager {
         }
         crate::engine::pack::cleanup_old_engine_packs(&self.app_data.join("engine"), 2);
         let layout = EngineLayout::from_pack(layout_root);
+        let notes = release_notes.unwrap_or_else(|| {
+            release_notes_from_github(None, &format!("Flowseal {version}"))
+        });
+        let url = release_url.or_else(|| {
+            Some(format!(
+                "https://github.com/{FLOWSEAL_REPO}/releases/tag/{version}"
+            ))
+        });
 
         let mut channels = self.channels.lock().expect("updates lock");
         for channel in channels.iter_mut() {
@@ -439,12 +463,8 @@ impl UpdateManager {
                 channel.download_progress = None;
                 channel.last_checked_at = Some(now_iso());
                 channel.last_error = None;
-                channel.release_notes = format!(
-                    "Installed Flowseal pack {version} (engine + strategies)."
-                );
-                channel.html_url = Some(format!(
-                    "https://github.com/{FLOWSEAL_REPO}/releases/tag/{version}"
-                ));
+                channel.release_notes = notes.clone();
+                channel.html_url = url.clone();
             }
         }
 
@@ -747,6 +767,15 @@ fn launch_app_installer(path: &Path) -> AppResult<()> {
     )))
 }
 
+
+fn release_notes_from_github(body: Option<&str>, fallback_title: &str) -> String {
+    match body.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(notes) => notes.to_string(),
+        None => format!(
+            "{fallback_title}\n\nNo release notes were published for this tag on GitHub."
+        ),
+    }
+}
 
 fn probe_signed_updater_manifest() -> AppResult<Option<String>> {
     let url = "https://github.com/krwg/zapp/releases/latest/download/latest.json";

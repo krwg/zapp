@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║   components/domain/PathVerdictStrip             ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { StatusBadge, type StatusTone } from '@/components/ui/StatusBadge/StatusBadge'
 import { useLocale } from '@/context/LocaleContext'

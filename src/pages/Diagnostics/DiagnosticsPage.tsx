@@ -3,7 +3,7 @@
 // ╚════════════════════════════════════════════════════╝
 
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, FileDown, FileText, FileType2 } from 'lucide-react'
 import { DiagnosticProgress } from '@/components/domain/DiagnosticProgress/DiagnosticProgress'
 import { PathVerdictStrip } from '@/components/domain/PathVerdictStrip/PathVerdictStrip'
 import { PageHeader } from '@/components/layout/PageHeader/PageHeader'
@@ -12,6 +12,8 @@ import { Hint } from '@/components/ui/Hint/Hint'
 import { StatusBadge } from '@/components/ui/StatusBadge/StatusBadge'
 import { useAppState } from '@/context/AppStateContext'
 import { useLocale } from '@/context/LocaleContext'
+import { useToast } from '@/context/ToastContext'
+import { getApi } from '@/api/client'
 import type { DiagnosticStrategyResult } from '@/types'
 import { formatLatency } from '@/utils/format'
 import page from '../shared/page.module.css'
@@ -36,13 +38,37 @@ export function DiagnosticsPage() {
     busy,
   } = useAppState()
   const { t } = useLocale()
+  const { push } = useToast()
   const [openId, setOpenId] = useState<string | null>(null)
+  const [exportBusy, setExportBusy] = useState(false)
 
   if (!diagnosticsLive || !snapshot) return null
 
   const sorted = [...diagnosticsLive.results].sort(rankKey)
   const bestScore = sorted[0]?.score ?? 0
   const mode = snapshot.settings.diagnosticsMode ?? 'fast'
+  const canExport = sorted.length > 0 && !exportBusy
+
+  const exportReport = async (format: 'md' | 'txt' | 'pdf') => {
+    if (!canExport) return
+    setExportBusy(true)
+    try {
+      const path = await getApi().exportDiagnosticsReport(format)
+      push({
+        title: t('smartCheck.exportDone'),
+        description: path,
+        tone: 'success',
+      })
+    } catch (e) {
+      push({
+        title: t('smartCheck.exportFailed'),
+        description: e instanceof Error ? e.message : String(e),
+        tone: 'error',
+      })
+    } finally {
+      setExportBusy(false)
+    }
+  }
 
   return (
     <div>
@@ -85,12 +111,45 @@ export function DiagnosticsPage() {
                 wide
               />
             </div>
-            <span className={styles.resultsCount}>
-              {t('smartCheck.workingOf', {
-                working: diagnosticsLive.workingCount,
-                total: diagnosticsLive.results.length,
-              })}
-            </span>
+            <div className={styles.resultsActions}>
+              <span className={styles.resultsCount}>
+                {t('smartCheck.workingOf', {
+                  working: diagnosticsLive.workingCount,
+                  total: diagnosticsLive.results.length,
+                })}
+              </span>
+              {sorted.length > 0 ? (
+                <div className={styles.exportRow}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!canExport}
+                    onClick={() => void exportReport('md')}
+                  >
+                    <FileText size={14} />
+                    {t('smartCheck.exportMd')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!canExport}
+                    onClick={() => void exportReport('txt')}
+                  >
+                    <FileType2 size={14} />
+                    {t('smartCheck.exportTxt')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={!canExport}
+                    onClick={() => void exportReport('pdf')}
+                  >
+                    <FileDown size={14} />
+                    {t('smartCheck.exportPdf')}
+                  </Button>
+                </div>
+              ) : null}
+            </div>
           </div>
 
           {sorted.length === 0 ? (
@@ -178,21 +237,28 @@ export function DiagnosticsPage() {
                           ) : null}
                           {row.hosts?.length ? (
                             <div className={styles.hostList}>
-                              {row.hosts.map((h, i) => (
-                                <div key={`${h.host}-${i}`} className={styles.hostRow}>
-                                  <span className={h.ok ? styles.hostOk : styles.hostFail}>
-                                    {h.host}
-                                    <span className={styles.hostKind}>
-                                      {h.critical
-                                        ? t('smartCheck.hostCritical')
-                                        : t('smartCheck.hostSoft')}
+                              {row.hosts.map((h, i) => {
+                                const tone = h.ok
+                                  ? styles.hostOk
+                                  : h.critical
+                                    ? styles.hostFail
+                                    : styles.hostSoftFail
+                                return (
+                                  <div key={`${h.host}-${i}`} className={styles.hostRow}>
+                                    <span className={tone}>
+                                      {h.host}
+                                      <span className={styles.hostKind}>
+                                        {h.critical
+                                          ? t('smartCheck.hostCritical')
+                                          : t('smartCheck.hostSoft')}
+                                      </span>
                                     </span>
-                                  </span>
-                                  <span>
-                                    {formatLatency(h.latencyMs)} · {h.note}
-                                  </span>
-                                </div>
-                              ))}
+                                    <span>
+                                      {formatLatency(h.latencyMs)} · {h.note}
+                                    </span>
+                                  </div>
+                                )
+                              })}
                             </div>
                           ) : null}
                           {row.pathVerdict ? (

@@ -5,6 +5,12 @@ Detailed release notes with installer hashes live on [GitHub Releases](https://g
 
 Format inspired by [Keep a Changelog](https://keepachangelog.com/). Versioning follows semver for the app channel.
 
+## [0.2.8] — 2026-12-08
+
+Smart check speed + fewer false fails (YouTube CDN signals, soft no longer vetoes), Markdown/TXT/PDF export, zapret2/winws2 support with Application-only auto-update (Engine stays manual), release-notes link crash fix, native TLS probes.
+
+Full notes: [RELEASE_0.2.8.md](RELEASE_0.2.8.md) · [Compare](https://github.com/krwg/zapp/compare/0.2.7...0.2.8)
+
 ## [0.2.7] — 2026-11-21
 
 Path verdicts on Home, recent working modes, watchdog, first-run wizard, conflict shield, locale-aware faults, faster Start→UAC, DNS/snapshot speedups, landing page.

@@ -149,36 +149,46 @@ impl AppState {
             })
         };
 
+        // Collect engine/update fields before taking `inner` to avoid lock inversion.
+        let layout = self.engine.layout();
+        let engine_status = self.engine.status();
+        let engine_strategy = self.engine.active_strategy();
+        let session_started_at = self.engine.session_started_at();
+        let uptime_seconds = self.engine.uptime_seconds();
+        let last_error = self.engine.last_error();
+        let updates = self.updates.list();
+        let working_modes = crate::persist::load_session(self.engine.app_data()).working_modes;
+        let elevated_now = is_elevated();
+        let engine_installed =
+            layout.is_installed() && crate::engine::pack_payloads_present(&layout.root);
+
         let store = self.inner.lock().expect("state lock");
         let mut system = store.system.clone();
         if !system.elevated {
-            system.elevated = is_elevated();
+            system.elevated = elevated_now;
         }
-        let layout = self.engine.layout();
         system.engine_version = layout.version.clone();
-        system.engine_installed =
-            layout.is_installed() && crate::engine::pack_payloads_present(&layout.root);
+        system.engine_installed = engine_installed;
 
         let active = store.profiles.iter().find(|p| p.is_active).cloned();
-        let working_modes = crate::persist::load_session(self.engine.app_data()).working_modes;
         AppSnapshot {
             connection: ConnectionState {
-                status: self.engine.status(),
+                status: engine_status,
                 strategy_name: active
                     .as_ref()
                     .map(|p| p.name.clone())
-                    .or_else(|| self.engine.active_strategy()),
+                    .or_else(|| engine_strategy),
                 strategy_id: active.as_ref().map(|p| p.id.clone()),
-                session_started_at: self.engine.session_started_at(),
-                uptime_seconds: self.engine.uptime_seconds(),
-                last_error: self.engine.last_error(),
+                session_started_at,
+                uptime_seconds,
+                last_error,
             },
             active_profile: active,
             profiles: store.profiles.clone(),
             services: store.services.clone(),
             system,
             diagnostics: store.diagnostics.clone(),
-            updates: self.updates.list(),
+            updates,
             settings: store.settings.clone(),
             about: store.about.clone(),
             working_modes,

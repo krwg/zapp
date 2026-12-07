@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║                 api/tauriClient                  ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { invoke } from '@tauri-apps/api/core'
 import type {
@@ -40,6 +40,8 @@ export function createTauriApi(): ZappApi {
     updateSettings: (patch) => invoke<AppSettings>('update_settings', { patch }),
     setTheme: (mode) => invoke<ThemeMode>('set_theme', { mode }),
     openExternalUrl: (url) => invoke<void>('open_external_url', { url }),
+    exportDiagnosticsReport: (format) =>
+      invoke<string>('export_diagnostics_report', { format }),
     getRecentErrors: () => invoke<string[]>('get_recent_errors'),
     getBugReportBundle: () => invoke<BugReportBundle>('get_bug_report_bundle'),
     importEnginePack: () =>

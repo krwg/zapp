@@ -26,9 +26,23 @@
   letter-spacing: -0.02em;
 }
 
+.resultsActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
 .resultsCount {
   font-size: var(--text-sm);
   color: var(--text-tertiary);
+}
+
+.exportRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .empty {
@@ -183,6 +197,11 @@
 
 .hostFail {
   color: var(--status-error, #c44);
+}
+
+.hostSoftFail {
+  color: var(--text-tertiary);
+  opacity: 0.85;
 }
 
 .hostKind {

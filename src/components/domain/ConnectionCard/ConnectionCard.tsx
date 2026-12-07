@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║ components/domain/ConnectionCard/ConnectionCard  ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { Power } from 'lucide-react'
 import { useEffect, useState } from 'react'

@@ -90,6 +90,9 @@ pub struct StartOpts {
     pub allow_elevate: bool,
 
     pub env_preflight: bool,
+
+    /// Skip bat/pack preflight (Smart check already validated the pack once).
+    pub skip_preflight: bool,
 }
 
 impl ManagedEngine {
@@ -188,6 +191,7 @@ impl ManagedEngine {
             StartOpts {
                 allow_elevate: true,
                 env_preflight: true,
+                skip_preflight: false,
             },
         )
     }
@@ -198,6 +202,7 @@ impl ManagedEngine {
             StartOpts {
                 allow_elevate: false,
                 env_preflight: true,
+                skip_preflight: false,
             },
         )
     }
@@ -209,6 +214,7 @@ impl ManagedEngine {
             StartOpts {
                 allow_elevate: false,
                 env_preflight: false,
+                skip_preflight: true,
             },
         )
     }
@@ -273,23 +279,25 @@ impl ManagedEngine {
             );
         }
 
-        let scope = if opts.env_preflight {
-            PreflightScope::Full
-        } else {
-            PreflightScope::Strategy
-        };
-        let t_pf = Instant::now();
-        let report = run_preflight_scoped(&layout_root, &strategy, scope);
-        log::info!(
-            "timing start_inner.preflight: {:.0}ms",
-            t_pf.elapsed().as_secs_f64() * 1000.0
-        );
-        if let Some(fault) = report.blocking_fault {
-            log::warn!("preflight blocked start: {}", fault.log_line());
-            let mut inner = self.inner.lock().expect("engine lock");
-            inner.status = EngineStatus::Error;
-            inner.last_error = Some(fault.message());
-            return Err(fault.into());
+        if !opts.skip_preflight {
+            let scope = if opts.env_preflight {
+                PreflightScope::Full
+            } else {
+                PreflightScope::Strategy
+            };
+            let t_pf = Instant::now();
+            let report = run_preflight_scoped(&layout_root, &strategy, scope);
+            log::info!(
+                "timing start_inner.preflight: {:.0}ms",
+                t_pf.elapsed().as_secs_f64() * 1000.0
+            );
+            if let Some(fault) = report.blocking_fault {
+                log::warn!("preflight blocked start: {}", fault.log_line());
+                let mut inner = self.inner.lock().expect("engine lock");
+                inner.status = EngineStatus::Error;
+                inner.last_error = Some(fault.message());
+                return Err(fault.into());
+            }
         }
 
         let launch = match parse_strategy_bat(&layout_root, &strategy) {

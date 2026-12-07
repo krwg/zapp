@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║       components/ui/BootLoader/BootLoader        ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import styles from './BootLoader.module.css'
 

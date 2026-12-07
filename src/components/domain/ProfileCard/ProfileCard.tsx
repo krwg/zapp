@@ -1,6 +1,6 @@
-// ╔════════════════════════════════════════════════════╗
-// ║    components/domain/ProfileCard/ProfileCard     ║
-// ╚════════════════════════════════════════════════════╝
+
+
+
 
 import { Button } from '@/components/ui/Button/Button'
 import { StatusBadge } from '@/components/ui/StatusBadge/StatusBadge'
