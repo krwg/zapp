@@ -9,7 +9,6 @@ Soft-minimal клиент для zapret / Flowseal — в том числе **za
 
 [![Release](https://img.shields.io/github/v/release/krwg/zapp?style=flat-square&labelColor=0a0a0a&color=e8e8e8)](https://github.com/krwg/zapp/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/krwg/zapp/total?style=flat-square&labelColor=0a0a0a&color=c8c8c8)](https://github.com/krwg/zapp/releases)
-[![Smart check](https://img.shields.io/badge/Smart%20check-PDF%20%2F%20MD%20%2F%20TXT-9a9a9a?style=flat-square&labelColor=0a0a0a)](https://github.com/krwg/zapp/releases/tag/0.2.8)
 [![License](https://img.shields.io/badge/license-MIT-6e6e6e?style=flat-square&labelColor=0a0a0a)](LICENSE)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11%20x64-5a5a5a?style=flat-square&labelColor=0a0a0a)
 ![zapret2](https://img.shields.io/badge/engine-zapret2%20%2F%20winws2-3d3d3d?style=flat-square&labelColor=0a0a0a)
@@ -37,11 +36,12 @@ zapp оборачивает zapret и [пакет стратегий Flowseal](h
 - Перед Start zapp называет конкурирующие инструменты вроде GoodbyeDPI или других GUI для zapret.
 - **Application**, **Engine** и **Strategies** обновляются отдельными каналами. Автоустановка касается приложения; Engine (включая переход на Flowseal 2.x) — осознанный клик. Интерфейс на русском и английском, светлая и тёмная темы, иконка в трее.
 
-**В работе:** плагины и обход Telegram — уже делаются, в текущем релизе ещё нет.
+**В работе:** плагины и обход Telegram — уже делаются, в текущем релизе ещё нет.  
+**В планах:** мобильный Android-клиент (отдельный движок под те же идеи UI zapp — не порт winws/WinDivert).
 
 zapp не VPN. IP остаётся виден, ничего не шифруется — меняется только вид пакетов для DPI. Проверьте, что это законно там, где вы живёте.
 
-## Установка
+## ![ ](https://img.shields.io/badge/-Install-0a0a0a?style=flat-square&logo=windows&logoColor=e8e8e8) Установка
 
 1. Скачайте `zapp_*_x64-setup.exe` со страницы [релизов](https://github.com/krwg/zapp/releases/latest) и установите.
 2. Откройте zapp (при первом запуске — короткий мастер), нажмите **Start**, подтвердите UAC.
@@ -53,7 +53,7 @@ Windows 10/11 x64. Права администратора нужны один �
 
 Установщики пока без Authenticode ([почему](docs/CODE_SIGNING_POLICY.md)), поэтому SmartScreen может предупредить. Сверьте хеш или соберите из исходников. Обновления в приложении проверяются minisign.
 
-## Что происходит на вашей машине
+## ![ ](https://img.shields.io/badge/-Machine-0a0a0a?style=flat-square&logo=windows&logoColor=c8c8c8) Что происходит на вашей машине
 
 `winws` / `winws2` использует [WinDivert](https://reqrypt.org/windivert.html) и загружает драйвер ядра, поэтому нужны права администратора. zapp один раз запрашивает UAC и запускает elevated helper `zapp-helper.exe`. UI общается с ним через локальный named pipe (`\\.\pipe\zapp-helper`) с токеном на каждый запрос. Сетевого порта нет. Pipe доступен обычному (не elevated) пользователю, чтобы UI мог подключиться. Токен лежит в `%LOCALAPPDATA%\zapp\helper.token` и читается вашим пользователем Windows — любой процесс от этой учётки теоретически может говорить с helper; с машины токен не уходит.
 
@@ -63,26 +63,26 @@ Windows 10/11 x64. Права администратора нужны один �
 
 Антивирус и SmartScreen иногда ругаются на инструменты с WinDivert: драйвер-перехватчик пакетов по природе выглядит подозрительно. Исходники открыты — можно сверить SHA256 установщика или собрать самому.
 
-## Известные шероховатости
+## ![ ](https://img.shields.io/badge/-Rough%20edges-0a0a0a?style=flat-square&logo=stackoverflow&logoColor=9a9a9a) Известные шероховатости
 
 - Умная проверка и вердикты путей — это TCP/HTTPS плюс лёгкая UDP-проверка, не живой клиент Discord или YouTube. Голос всё ещё может падать при зелёном web; на Главной этот разрыв показан специально.
 - Первый запуск тянет пакет движка с GitHub. На Обновлениях можно импортировать zip, но офлайн-браузера пакетов пока нет.
 - Закрытие окна прячет zapp в трей, процесс жив. Перед переустановкой выйдите из трея (Quit также останавливает `winws` и helper), иначе setup не заменит `zapp.exe`.
-- Только Windows 10/11 x64. Сборок под macOS и Linux нет.
+- Только Windows 10/11 x64. Сборок под macOS и Linux пока нет; Android-клиент планируется отдельно.
 - Плагины и обход Telegram в разработке; в текущем релизе их ещё нет.
 
-## Если что-то не работает
+## ![ ](https://img.shields.io/badge/-Help-0a0a0a?style=flat-square&logo=github&logoColor=e8e8e8) Если что-то не работает
 
 Если SmartScreen блокирует установщик, нажмите *Подробнее → Выполнить в любом случае* или сначала сверьте SHA256. Если ни один режим не проходит умную проверку, закройте другие zapret, VPN и DPI-инструменты и запустите снова. Если от Flowseal `.bat` остался живой `winws.exe` / `winws2.exe` — остановите его сначала (Quit из трея или щит конфликтов в zapp); умная проверка об этом скажет.
 
-### YouTube всё ещё не работает
+### ![ ](https://img.shields.io/badge/-YouTube-0a0a0a?style=flat-square&logo=youtube&logoColor=e8e8e8) YouTube всё ещё не работает
 
 - Настройте [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) (DoH/DoT). Без этого сайт может писать «нет интернета» или не открываться даже с включённым обходом.
 - На видео «Этот контент недоступен. Повторите попытку позже» — отключите блокировщик рекламы для YouTube и попробуйте снова.
 - Страница открывается, но видео тормозит или не грузится — российские edge YouTube часто болеют; см. [этот комментарий](https://github.com/Flowseal/zapret-discord-youtube/discussions/251#discussioncomment-19621478) и [discussion #251](https://github.com/Flowseal/zapret-discord-youtube/discussions/251).
 - Российские серверы YouTube вы уже отрезали у себя, а всё равно не помогает — смените режим в zapp (снова **Умная проверка** или недавний рабочий режим) и убедитесь, что Обход реально **Start**.
 
-### Discord всё ещё не работает
+### ![ ](https://img.shields.io/badge/-Discord-0a0a0a?style=flat-square&logo=discord&logoColor=c8c8c8) Discord всё ещё не работает
 
 - Тот же совет про [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5), что и для YouTube.
 - Сначала возьмите режим, на котором у вас уже открывается YouTube (рейтинг умной проверки / недавние рабочие режимы), и проверьте Discord на нём.
@@ -91,11 +91,11 @@ Windows 10/11 x64. Права администратора нужны один �
 - Если и в браузере нет — снова умная проверка (**Тщательный**, если Быстрый ничего полезного не дал). Нормально, когда на одном режиме YouTube есть, а Discord нет — продолжайте ранжирование.
 - Подробнее: [discussion #252](https://github.com/Flowseal/zapret-discord-youtube/discussions/252).
 
-### Античит ругается на WinDivert
+### ![ ](https://img.shields.io/badge/-WinDivert-0a0a0a?style=flat-square&logo=windows&logoColor=9a9a9a) Античит ругается на WinDivert
 
 Обход использует WinDivert. Часть игровых античитов это замечает. Заметки upstream про скрытие / замену драйвера: [zapret-win-bundle / windivert-hide](https://github.com/bol-van/zapret-win-bundle/tree/master/windivert-hide). zapp не поставляет отдельную hide-сборку; если меняете бинарники в `bin` пакета движка — на свой страх и риск.
 
-### WinDivert остался после удаления
+### ![ ](https://img.shields.io/badge/-Uninstall-0a0a0a?style=flat-square&logo=windows&logoColor=6e6e6e) WinDivert остался после удаления
 
 Удалите zapp (согласитесь на очистку, если предложат). Если служба Divert всё ещё в списке:
 
@@ -104,11 +104,11 @@ Windows 10/11 x64. Права администратора нужны один �
 
 Также удалите `%APPDATA%\app.zapp.desktop`, `%LOCALAPPDATA%\zapp` и, если есть, `%ProgramData%\zapp`.
 
-### Spotify
+### ![ ](https://img.shields.io/badge/-Spotify-0a0a0a?style=flat-square&logo=spotify&logoColor=e8e8e8) Spotify
 
 zapret / zapp не «чинят» Spotify для аккаунтов, которые Spotify сам режет по региону. Обходные пути из Discussions к этому проекту не относятся — issues по Spotify в zapp лучше не открывать.
 
-## Сборка из исходников
+## ![ ](https://img.shields.io/badge/-Build-0a0a0a?style=flat-square&logo=rust&logoColor=c8c8c8) Сборка из исходников
 
 ```bash
 npm install
@@ -118,7 +118,7 @@ npm run tauri:build   # NSIS + MSI
 
 Нужны Rust и MSVC Build Tools. См. [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Документация
+## ![ ](https://img.shields.io/badge/-Docs-0a0a0a?style=flat-square&logo=gitbook&logoColor=9a9a9a) Документация
 
 | | |
 |--|--|
@@ -127,7 +127,7 @@ npm run tauri:build   # NSIS + MSI
 | [SECURITY.md](SECURITY.md) | Сообщения об уязвимостях |
 | [Releases](https://github.com/krwg/zapp/releases) | Установщики + SHA256 |
 
-## Авторы движка
+## ![ ](https://img.shields.io/badge/-Credits-0a0a0a?style=flat-square&logo=github&logoColor=e8e8e8) Авторы движка
 
 Движок не мой. zapp — интерфейс и обвязка вокруг него.
 
