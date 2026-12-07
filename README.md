@@ -82,7 +82,7 @@ If SmartScreen blocks the installer, choose *More info → Run anyway*, or verif
 ### YouTube still broken
 
 
-<img src="https://cdn.simpleicons.org/youtube/0a0a0a" alt="YouTube" width="20" height="20" />
+<img src="https://img.shields.io/badge/YouTube-e8e8e8?style=flat-square&logo=youtube&logoColor=0a0a0a" alt="YouTube" />
 
 - Set up [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) (DoH/DoT). Without it the site may say “no internet” or fail to load even with bypass on.
 - “This content isn’t available. Try again later” on the video — turn off your ad blocker for YouTube and retry.
@@ -92,7 +92,7 @@ If SmartScreen blocks the installer, choose *More info → Run anyway*, or verif
 ### Discord still broken
 
 
-<img src="https://cdn.simpleicons.org/discord/0a0a0a" alt="Discord" width="20" height="20" />
+<img src="https://img.shields.io/badge/Discord-e8e8e8?style=flat-square&logo=discord&logoColor=0a0a0a" alt="Discord" />
 
 - Same [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) tip as YouTube.
 - Prefer a mode that already opens YouTube for you (Smart check ranking / recent working modes), then test Discord on that mode.
@@ -119,7 +119,7 @@ Also remove `%APPDATA%\app.zapp.desktop`, `%LOCALAPPDATA%\zapp` and, if present,
 ### Spotify
 
 
-<img src="https://cdn.simpleicons.org/spotify/0a0a0a" alt="Spotify" width="20" height="20" />
+<img src="https://img.shields.io/badge/Spotify-e8e8e8?style=flat-square&logo=spotify&logoColor=0a0a0a" alt="Spotify" />
 
 zapret / zapp cannot “fix” Spotify for accounts region-blocked by Spotify itself. Workarounds people post in Discussions are unrelated to this project; please don’t open zapp issues for that.
 
