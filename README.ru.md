@@ -82,7 +82,7 @@ Windows 10/11 x64. Права администратора нужны один �
 ### YouTube всё ещё не работает
 
 
-<img src="https://img.shields.io/badge/YouTube-e8e8e8?style=flat-square&logo=youtube&logoColor=0a0a0a" alt="YouTube" />
+<img src="brand/icons/youtube.svg" alt="YouTube" width="20" height="20" />
 
 - Настройте [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) (DoH/DoT). Без этого сайт может писать «нет интернета» или не открываться даже с включённым обходом.
 - На видео «Этот контент недоступен. Повторите попытку позже» — отключите блокировщик рекламы для YouTube и попробуйте снова.
@@ -92,7 +92,7 @@ Windows 10/11 x64. Права администратора нужны один �
 ### Discord всё ещё не работает
 
 
-<img src="https://img.shields.io/badge/Discord-e8e8e8?style=flat-square&logo=discord&logoColor=0a0a0a" alt="Discord" />
+<img src="brand/icons/discord.svg" alt="Discord" width="20" height="20" />
 
 - Тот же совет про [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5), что и для YouTube.
 - Сначала возьмите режим, на котором у вас уже открывается YouTube (рейтинг умной проверки / недавние рабочие режимы), и проверьте Discord на нём.
@@ -119,7 +119,7 @@ Windows 10/11 x64. Права администратора нужны один �
 ### Spotify
 
 
-<img src="https://img.shields.io/badge/Spotify-e8e8e8?style=flat-square&logo=spotify&logoColor=0a0a0a" alt="Spotify" />
+<img src="brand/icons/spotify.svg" alt="Spotify" width="20" height="20" />
 
 zapret / zapp не «чинят» Spotify для аккаунтов, которые Spotify сам режет по региону. Обходные пути из Discussions к этому проекту не относятся — issues по Spotify в zapp лучше не открывать.
 
