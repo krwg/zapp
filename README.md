@@ -14,7 +14,12 @@ A soft-minimal client for zapret and the Flowseal strategy pack. One Smart check
 
 [English](README.md) · [Русский](README.ru.md) · [Site](https://krwg.github.io/zapp/) · [Releases](https://github.com/krwg/zapp/releases)
 
-<img src="docs/screenshots/01-overview.png" alt="zapp Home" width="860" />
+<img
+  src="https://github.com/user-attachments/assets/663f3cac-15ca-43ca-9668-9c4c5928ed58"
+  alt="Screenshot 2026-12-08 015933"
+  width="1378"
+  height="913"
+/>
 
 </div>
 
