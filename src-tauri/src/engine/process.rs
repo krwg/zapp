@@ -47,6 +47,7 @@ pub fn kill_image(image: &str) {
 }
 
 pub fn kill_orphan_winws() {
+    kill_image("winws2.exe");
     kill_image("winws.exe");
 }
 

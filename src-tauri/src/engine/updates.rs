@@ -10,9 +10,6 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
-#[cfg(windows)]
-use std::os::windows::process::CommandExt;
-
 use crate::engine::github::{
     asset_download_url, compare_semver, fetch_flowseal_latest, fetch_zapp_latest, FLOWSEAL_REPO,
     ZAPP_REPO,
@@ -49,24 +46,38 @@ impl UpdateManager {
     }
 
     pub fn list(&self) -> Vec<UpdateChannel> {
-        self.channels.lock().expect("updates lock").clone()
+        self.channels
+            .lock()
+            .expect("updates lock")
+            .iter()
+            .filter(|c| c.id != UpdateChannelId::Strategies)
+            .cloned()
+            .collect()
     }
 
     pub fn check_all(&self) -> AppResult<Vec<UpdateChannel>> {
         let flowseal = fetch_flowseal_latest();
         let zapp = fetch_zapp_latest();
         let mut channels = self.channels.lock().expect("updates lock");
+        channels.retain(|c| c.id != UpdateChannelId::Strategies);
         let now = now_iso();
 
         for channel in channels.iter_mut() {
             channel.last_checked_at = Some(now.clone());
+            channel.last_error = None;
             match channel.id {
                 UpdateChannelId::Engine | UpdateChannelId::Strategies => match &flowseal {
                     Ok(rel) => {
                         let latest = rel.version().to_string();
                         channel.latest_version = latest.clone();
+                        channel.html_url = rel.html_url.clone().or_else(|| {
+                            Some(format!(
+                                "https://github.com/{FLOWSEAL_REPO}/releases/tag/{}",
+                                rel.tag_name
+                            ))
+                        });
                         channel.release_notes = rel.body.clone().unwrap_or_else(|| {
-                            format!("Release {latest} from {FLOWSEAL_REPO}")
+                            format!("Release {latest} from {FLOWSEAL_REPO} (winws2 / zapret2)")
                         });
                         let missing = channel.current_version == "0.0.0"
                             || channel.current_version == "unknown";
@@ -80,16 +91,24 @@ impl UpdateManager {
                     }
                     Err(e) => {
                         channel.status = UpdateChannelStatus::Error;
-                        channel.release_notes = format!(
+                        channel.last_error = Some(format!(
                             "Update check failed for {FLOWSEAL_REPO}: {e}\n\n\
                              Often rate-limited (GitHub 60 req/h/IP) or offline. Try again later."
-                        );
+                        ));
+                        channel.html_url =
+                            Some(format!("https://github.com/{FLOWSEAL_REPO}/releases"));
                     }
                 },
                 UpdateChannelId::Application => match &zapp {
                     Ok(rel) => {
                         let latest = rel.version().to_string();
                         channel.latest_version = latest.clone();
+                        channel.html_url = rel.html_url.clone().or_else(|| {
+                            Some(format!(
+                                "https://github.com/{ZAPP_REPO}/releases/tag/{}",
+                                rel.tag_name
+                            ))
+                        });
                         let mut notes = rel
                             .body
                             .clone()
@@ -121,16 +140,17 @@ impl UpdateManager {
                     }
                     Err(e) => {
                         channel.status = UpdateChannelStatus::Error;
-                        channel.release_notes = format!(
+                        channel.last_error = Some(format!(
                             "Update check failed for {ZAPP_REPO}: {e}\n\n\
                              Often rate-limited (GitHub 60 req/h/IP) or offline. Try again later."
-                        );
+                        ));
+                        channel.html_url = Some(format!("https://github.com/{ZAPP_REPO}/releases"));
                     }
                 },
             }
         }
 
-        Ok(channels.clone())
+        Ok(self.list())
     }
 
     pub fn update_channel(
@@ -140,7 +160,7 @@ impl UpdateManager {
     ) -> AppResult<UpdateOutcome> {
         match id {
             UpdateChannelId::Engine | UpdateChannelId::Strategies => {
-                self.update_flowseal_pack(id)
+                self.update_flowseal_pack(UpdateChannelId::Engine)
             }
             UpdateChannelId::Application => self.update_application(app),
         }
@@ -165,7 +185,17 @@ impl UpdateManager {
         if let Some(channel) = channels.iter_mut().find(|c| c.id == id) {
             channel.status = UpdateChannelStatus::Error;
             channel.download_progress = None;
-            channel.release_notes = message;
+            channel.last_error = Some(message);
+            if channel.html_url.is_none() {
+                channel.html_url = Some(match id {
+                    UpdateChannelId::Application => {
+                        format!("https://github.com/{ZAPP_REPO}/releases")
+                    }
+                    UpdateChannelId::Engine | UpdateChannelId::Strategies => {
+                        format!("https://github.com/{FLOWSEAL_REPO}/releases")
+                    }
+                });
+            }
         }
     }
 
@@ -249,10 +279,13 @@ impl UpdateManager {
             channel.download_progress = Some(0);
         }
 
-        let release = fetch_flowseal_latest()?;
+        let release = fetch_flowseal_latest().map_err(|e| {
+            self.mark_error(id, e.to_string());
+            e
+        })?;
         let asset = release
             .preferred_zip_asset()
-            .ok_or_else(|| AppError::from("No zip asset in latest Flowseal release"))?
+            .ok_or_else(|| AppError::from("No zip asset in Flowseal release"))?
             .clone();
         let version = release.version().to_string();
 
@@ -265,7 +298,12 @@ impl UpdateManager {
             if let Some(channel) = channels.iter_mut().find(|c| c.id == id) {
                 channel.download_progress = Some(pct);
                 channel.status = UpdateChannelStatus::Downloading;
+                channel.last_error = None;
             }
+        })
+        .map_err(|e| {
+            self.mark_error(id, e.to_string());
+            e
         })?;
 
         self.install_flowseal_zip(&archive_path, Some(version), id)
@@ -319,15 +357,35 @@ impl UpdateManager {
             fs::remove_dir_all(&staging).map_err(|e| AppError::from(e.to_string()))?;
         }
         fs::create_dir_all(&staging).map_err(|e| AppError::from(e.to_string()))?;
-        extract_zip(archive_path, &staging)?;
+        if let Err(e) = extract_zip(archive_path, &staging) {
+            self.mark_error(id, e.to_string());
+            return Err(e);
+        }
 
-        let nested = normalize_extracted_pack(&staging)?;
-        let staged_root = flatten_pack_to_version_dir(&staging, &nested)?;
-        crate::engine::pack::ensure_flowseal_sidecars(&staged_root)?;
+        let nested = match normalize_extracted_pack(&staging) {
+            Ok(path) => path,
+            Err(e) => {
+                self.mark_error(id, e.to_string());
+                return Err(e);
+            }
+        };
+        let staged_root = match flatten_pack_to_version_dir(&staging, &nested) {
+            Ok(path) => path,
+            Err(e) => {
+                self.mark_error(id, e.to_string());
+                return Err(e);
+            }
+        };
+        if let Err(e) = crate::engine::pack::ensure_flowseal_sidecars(&staged_root) {
+            self.mark_error(id, e.to_string());
+            return Err(e);
+        }
         if !crate::engine::pack::pack_payloads_present(&staged_root) {
-            return Err(AppError::from(
+            let err = AppError::from(
                 "Engine pack installed but bin/*.bin payloads are missing — re-download Engine",
-            ));
+            );
+            self.mark_error(id, err.to_string());
+            return Err(err);
         }
 
         let version = version_hint.unwrap_or_else(|| {
@@ -380,8 +438,13 @@ impl UpdateManager {
                 channel.latest_version = version.clone();
                 channel.download_progress = None;
                 channel.last_checked_at = Some(now_iso());
-                channel.release_notes =
-                    format!("Installed from local zip (`{}`).", archive_path.display());
+                channel.last_error = None;
+                channel.release_notes = format!(
+                    "Installed Flowseal pack {version} (engine + strategies)."
+                );
+                channel.html_url = Some(format!(
+                    "https://github.com/{FLOWSEAL_REPO}/releases/tag/{version}"
+                ));
             }
         }
 
@@ -654,6 +717,7 @@ fn launch_app_installer(path: &Path) -> AppResult<()> {
                    timeout /t 1 /nobreak >nul\r\n\
                    goto wait_zapp\r\n\
                  )\r\n\
+                 taskkill /F /IM winws2.exe >nul 2>&1\r\n\
                  taskkill /F /IM winws.exe >nul 2>&1\r\n\
                  timeout /t 1 /nobreak >nul\r\n\
                  xcopy /y /e /i \"%SRC%\\*\" \"%DST%\\\"\r\n\
@@ -938,7 +1002,7 @@ fn extract_zip(archive: &Path, dest: &Path) -> AppResult<()> {
 }
 
 fn normalize_extracted_pack(dest: &Path) -> AppResult<PathBuf> {
-    if dest.join("bin").join("winws.exe").is_file() {
+    if crate::engine::pack::is_engine_pack(dest) {
         return Ok(dest.to_path_buf());
     }
 
@@ -949,14 +1013,14 @@ fn normalize_extracted_pack(dest: &Path) -> AppResult<PathBuf> {
         .filter(|p| p.is_dir())
         .collect();
 
-    for entry in entries {
-        if entry.join("bin").join("winws.exe").is_file() {
-            return Ok(entry);
+    for entry in &entries {
+        if crate::engine::pack::is_engine_pack(entry) {
+            return Ok(entry.clone());
         }
     }
 
     Err(AppError::from(
-        "Extracted archive does not contain bin/winws.exe",
+        "Extracted archive does not contain bin/winws2.exe or bin/winws.exe",
     ))
 }
 
@@ -997,9 +1061,9 @@ fn flatten_pack_to_version_dir(dest: &Path, nested: &Path) -> AppResult<PathBuf>
 
     let _ = fs::remove_dir_all(nested);
 
-    if !dest.join("bin").join("winws.exe").is_file() {
+    if crate::engine::pack::resolve_engine_binary(dest).is_none() {
         return Err(AppError::from(
-            "Flattened engine pack is missing bin/winws.exe",
+            "Flattened engine pack is missing bin/winws2.exe or bin/winws.exe",
         ));
     }
 

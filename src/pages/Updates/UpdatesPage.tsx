@@ -59,14 +59,16 @@ export function UpdatesPage() {
       />
 
       <div className={styles.stack}>
-        {updatesLive.map((channel) => (
-          <UpdateCard
-            key={channel.id}
-            channel={channel}
-            busy={busy[`update:${channel.id}`]}
-            onUpdate={() => void updateChannel(channel.id)}
-          />
-        ))}
+        {updatesLive
+          .filter((channel) => channel.id !== 'strategies')
+          .map((channel) => (
+            <UpdateCard
+              key={channel.id}
+              channel={channel}
+              busy={busy[`update:${channel.id}`] || busy['update:engine']}
+              onUpdate={() => void updateChannel(channel.id === 'strategies' ? 'engine' : channel.id)}
+            />
+          ))}
       </div>
     </div>
   )

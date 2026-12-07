@@ -48,9 +48,32 @@ pub fn ensure_flowseal_sidecars(root: &Path) -> AppResult<()> {
 }
 
 
+pub fn engine_binary_names() -> &'static [&'static str] {
+    if cfg!(windows) {
+        &["winws2.exe", "winws.exe"]
+    } else {
+        &["nfqws"]
+    }
+}
+
+pub fn resolve_engine_binary(root: &Path) -> Option<PathBuf> {
+    let bin = root.join("bin");
+    for name in engine_binary_names() {
+        let path = bin.join(name);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    None
+}
+
+pub fn is_engine_pack(root: &Path) -> bool {
+    resolve_engine_binary(root).is_some()
+}
+
 pub fn pack_payloads_present(root: &Path) -> bool {
     let bin = root.join("bin");
-    if !bin.join("winws.exe").is_file() {
+    if resolve_engine_binary(root).is_none() {
         return false;
     }
     if !bin.join("WinDivert.dll").is_file() || !bin.join("WinDivert64.sys").is_file() {
@@ -94,14 +117,11 @@ pub fn cleanup_old_engine_packs(engine_root: &Path, keep: usize) {
             continue;
         }
 
-        let is_pack = path.join("bin").join("winws.exe").is_file()
-            || path.join("bin").join("nfqws").is_file();
+        let is_pack = is_engine_pack(&path);
         let has_nested = fs::read_dir(&path).ok().is_some_and(|rd| {
             rd.flatten().any(|c| {
                 let p = c.path();
-                p.is_dir()
-                    && (p.join("bin").join("winws.exe").is_file()
-                        || p.join("bin").join("nfqws").is_file())
+                p.is_dir() && is_engine_pack(&p)
             })
         });
         if !is_pack && !has_nested {

@@ -471,7 +471,7 @@ pub fn helper_install_engine(
         return Err(crate::engine::fault_from_helper_message(res.message));
     }
     let dest = crate::helper::paths::program_data_engine_prefix().join(version);
-    if !dest.join("bin").join("winws.exe").is_file() {
+    if crate::engine::resolve_engine_binary(&dest).is_none() {
         return Err(EngineFault::new(
             FaultCode::Unknown,
             format!(

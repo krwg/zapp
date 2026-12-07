@@ -102,17 +102,26 @@ pub fn run_preflight_scoped(root: &Path, strategy: &str, scope: PreflightScope) 
 }
 
 fn push_pack_checks(root: &Path, checks: &mut Vec<PreflightCheck>) {
-    let winws = root.join("bin").join("winws.exe");
-    let winws_ok = winws.is_file();
+    let winws = crate::engine::pack::resolve_engine_binary(root);
+    let winws_ok = winws.is_some();
+    let detail = match &winws {
+        Some(path) => path.display().to_string(),
+        None => format!(
+            "Missing: {}\\winws2.exe (or winws.exe)",
+            root.join("bin").display()
+        ),
+    };
+    let label = winws
+        .as_ref()
+        .and_then(|p| p.file_name())
+        .and_then(|n| n.to_str())
+        .unwrap_or("winws2.exe")
+        .to_string();
     checks.push(PreflightCheck {
         id: "winws".into(),
-        label: "winws.exe".into(),
+        label,
         ok: winws_ok,
-        detail: if winws_ok {
-            winws.display().to_string()
-        } else {
-            format!("Missing: {}", winws.display())
-        },
+        detail,
         fault_code: (!winws_ok).then_some(FaultCode::WinwsBinaryMissing),
     });
 
@@ -281,15 +290,20 @@ pub struct ConflictSnapshot {
     pub detail: String,
 }
 
+fn push_if_running(out: &mut Vec<String>, image: &str) {
+    if process_running(image) {
+        out.push(image.into());
+    }
+}
+
 pub fn list_conflicting_images(foreign_winws: bool) -> Vec<String> {
     let mut out = Vec::new();
     for name in CONFLICT_IMAGES {
-        if process_running(name) {
-            out.push((*name).to_string());
-        }
+        push_if_running(&mut out, name);
     }
-    if foreign_winws && process_running("winws.exe") {
-        out.push("winws.exe".into());
+    if foreign_winws {
+        push_if_running(&mut out, "winws2.exe");
+        push_if_running(&mut out, "winws.exe");
     }
     out
 }
@@ -299,9 +313,12 @@ pub fn detect_conflicting_bypass(foreign_winws: bool) -> Option<String> {
     if images.is_empty() {
         return None;
     }
-    if images.iter().any(|i| i == "winws.exe") && images.len() == 1 {
+    let only_engine = images.iter().all(|i| {
+        i.eq_ignore_ascii_case("winws.exe") || i.eq_ignore_ascii_case("winws2.exe")
+    });
+    if only_engine {
         return Some(
-            "Another winws.exe is still running (Flowseal .bat or Windows service). Stop it, then retry Smart check."
+            "Another winws/winws2 is still running (Flowseal .bat or Windows service). Stop it, then retry Smart check."
                 .into(),
         );
     }
@@ -319,8 +336,13 @@ pub fn resolve_conflicting_bypass(kill_foreign_winws: bool) -> ConflictSnapshot 
             kill_image(name);
         }
     }
-    if kill_foreign_winws && process_running("winws.exe") {
-        kill_image("winws.exe");
+    if kill_foreign_winws {
+        if process_running("winws2.exe") {
+            kill_image("winws2.exe");
+        }
+        if process_running("winws.exe") {
+            kill_image("winws.exe");
+        }
     }
 
     std::thread::sleep(std::time::Duration::from_millis(400));

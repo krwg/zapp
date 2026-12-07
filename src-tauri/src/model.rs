@@ -223,7 +223,7 @@ pub struct DiagnosticRun {
     pub path_verdict: Option<PathVerdict>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum UpdateChannelId {
     Application,
@@ -243,6 +243,10 @@ pub struct UpdateChannel {
     pub last_checked_at: Option<String>,
     pub download_progress: Option<u32>,
     pub release_notes: String,
+    #[serde(default)]
+    pub html_url: Option<String>,
+    #[serde(default)]
+    pub last_error: Option<String>,
     pub independent: bool,
 }
 

@@ -113,7 +113,7 @@ fn newest_under(engine_root: PathBuf) -> Option<EngineLayout> {
 }
 
 pub fn looks_like_pack(path: &Path) -> bool {
-    path.join("bin").join("winws.exe").is_file() || path.join("bin").join("nfqws").is_file()
+    crate::engine::pack::is_engine_pack(path)
 }
 
 pub fn read_local_version(root: &Path) -> String {

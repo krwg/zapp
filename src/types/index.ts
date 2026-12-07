@@ -158,6 +158,8 @@ export interface UpdateChannel {
   lastCheckedAt: string | null
   downloadProgress: number | null
   releaseNotes: string
+  htmlUrl?: string | null
+  lastError?: string | null
   independent: true
 }
 

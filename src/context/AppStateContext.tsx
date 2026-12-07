@@ -407,7 +407,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
                 if (ch.status === 'downloading' || ch.status === 'installing') return
                 window.clearInterval(poll)
                 if (ch.status === 'error') {
-                  reject(new Error(ch.releaseNotes || t('common.unknownError')))
+                  reject(
+                    new Error(
+                      ch.lastError || ch.releaseNotes || t('common.unknownError'),
+                    ),
+                  )
                   return
                 }
                 resolve()

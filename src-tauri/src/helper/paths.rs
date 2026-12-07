@@ -70,9 +70,11 @@ pub fn validate_winws_paths(
         .file_name()
         .and_then(|s| s.to_str())
         .unwrap_or("");
-    if !winws_name.eq_ignore_ascii_case("winws.exe") {
+    let allowed = winws_name.eq_ignore_ascii_case("winws2.exe")
+        || winws_name.eq_ignore_ascii_case("winws.exe");
+    if !allowed {
         return Err(format!(
-            "refused: executable must be winws.exe, got '{winws_name}'"
+            "refused: executable must be winws2.exe or winws.exe, got '{winws_name}'"
         ));
     }
 
@@ -279,7 +281,10 @@ mod tests {
         fs::write(&evil, b"x").unwrap();
 
         let err = validate_winws_paths(&evil, &pack, &prefix).unwrap_err();
-        assert!(err.contains("winws.exe"), "{err}");
+        assert!(
+            err.contains("winws2.exe") || err.contains("winws.exe"),
+            "{err}"
+        );
 
         let _ = fs::remove_dir_all(&root);
     }

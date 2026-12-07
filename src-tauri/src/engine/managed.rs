@@ -43,12 +43,15 @@ impl EngineLayout {
     }
 
     fn from_pack_with_version(root: std::path::PathBuf, version: String) -> Self {
-        Self {
-            binary: root.join("bin").join(if cfg!(windows) {
-                "winws.exe"
+        let binary = crate::engine::pack::resolve_engine_binary(&root).unwrap_or_else(|| {
+            root.join("bin").join(if cfg!(windows) {
+                "winws2.exe"
             } else {
                 "nfqws"
-            }),
+            })
+        });
+        Self {
+            binary,
             strategies_dir: root.join("lists"),
             root,
             version,

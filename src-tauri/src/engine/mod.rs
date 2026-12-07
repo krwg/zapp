@@ -19,7 +19,9 @@ pub use discover::{resolve_engine_layout, scan_strategy_profiles};
 pub use elevate::is_elevated;
 pub use faults::{fault_from_helper_message, set_ui_locale, EngineFault, FaultCode};
 pub use managed::{EngineLayout, ManagedEngine};
-pub use pack::{ensure_flowseal_sidecars, pack_payloads_present};
+pub use pack::{
+    ensure_flowseal_sidecars, is_engine_pack, pack_payloads_present, resolve_engine_binary,
+};
 pub use preflight::{
     list_conflicting_images, resolve_conflicting_bypass, run_preflight, run_preflight_scoped,
     ConflictSnapshot, PreflightReport, PreflightScope,

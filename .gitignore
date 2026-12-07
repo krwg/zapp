@@ -68,6 +68,7 @@ Desktop.ini
 *~
 
 # local / agent scratch
+.tmp-flowseal/
 .local-memory/
 .cursor/
 *.local

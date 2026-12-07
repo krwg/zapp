@@ -297,8 +297,11 @@ fn install_engine_pack(version: &str, source_dir: &str) -> Result<PathBuf, Strin
             source.display()
         ));
     }
-    if !source.join("bin").join("winws.exe").is_file() {
-        return Err("refused: source_dir is not a Flowseal pack (bin/winws.exe missing)".into());
+    if crate::engine::resolve_engine_binary(&source).is_none() {
+        return Err(
+            "refused: source_dir is not a Flowseal pack (bin/winws2.exe or winws.exe missing)"
+                .into(),
+        );
     }
 
     let dest_prefix = program_data_engine_prefix();

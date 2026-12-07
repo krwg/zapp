@@ -112,7 +112,6 @@ pub fn fetch_zapp_latest() -> AppResult<GithubRelease> {
     fetch_latest_release(ZAPP_REPO)
 }
 
-
 pub fn asset_download_url(asset: &GithubAsset) -> String {
     rewrite_asset_url(&asset.browser_download_url)
 }

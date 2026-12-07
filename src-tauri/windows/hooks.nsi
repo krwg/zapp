@@ -37,6 +37,8 @@ FunctionEnd
 !macro ZappWipeBody
   nsExec::ExecToLog 'taskkill /F /IM zapp.exe'
   Pop $0
+  nsExec::ExecToLog 'taskkill /F /IM winws2.exe'
+  Pop $0
   nsExec::ExecToLog 'taskkill /F /IM winws.exe'
   Pop $0
   Sleep 600
@@ -75,6 +77,8 @@ FunctionEnd
 
 !macro NSIS_HOOK_PREUNINSTALL
   nsExec::ExecToLog 'taskkill /F /IM zapp.exe'
+  Pop $0
+  nsExec::ExecToLog 'taskkill /F /IM winws2.exe'
   Pop $0
   nsExec::ExecToLog 'taskkill /F /IM winws.exe'
   Pop $0

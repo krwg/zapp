@@ -1,9 +1,5 @@
-// ╔════════════════════════════════════════════════════╗
-// ║     components/domain/UpdateCard/UpdateCard      ║
-// ╚════════════════════════════════════════════════════╝
-
 import { useState } from 'react'
-import { ChevronDown, Download } from 'lucide-react'
+import { ChevronDown, Download, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/Button/Button'
 import { Markdown, markdownPreview } from '@/components/ui/Markdown/Markdown'
 import { ProgressBar } from '@/components/ui/ProgressBar/ProgressBar'
@@ -38,8 +34,8 @@ function channelCopy(
       }
     case 'strategies':
       return {
-        title: t('updates.channels.strategies'),
-        description: t('updates.channels.strategiesDesc'),
+        title: t('updates.channels.engine'),
+        description: t('updates.channels.engineDesc'),
       }
   }
 }
@@ -66,15 +62,28 @@ function displayVer(id: UpdateChannel['id'], version: string): string {
   return id === 'application' ? formatVersion(version) : version
 }
 
+function defaultRepoUrl(id: UpdateChannel['id']): string {
+  return id === 'application'
+    ? 'https://github.com/krwg/zapp/releases'
+    : 'https://github.com/Flowseal/zapret-discord-youtube/releases'
+}
+
 export function UpdateCard({ channel, busy, onUpdate }: UpdateCardProps) {
   const { t, locale } = useLocale()
   const isError = channel.status === 'error'
-  const [openNotes, setOpenNotes] = useState(isError)
+  const [openNotes, setOpenNotes] = useState(true)
   const meta = statusMeta(channel.status, t)
   const copy = channelCopy(channel.id, t)
   const inProgress = channel.status === 'downloading' || channel.status === 'installing'
-  const hasNotes = Boolean(channel.releaseNotes?.trim())
-  const notesOpen = isError || openNotes
+  const notes = channel.releaseNotes?.trim() ?? ''
+  const errorText = channel.lastError?.trim() || (isError ? notes : '')
+  const hasNotes = Boolean(notes) && (!isError || Boolean(channel.lastError))
+  const repoUrl = channel.htmlUrl?.trim() || defaultRepoUrl(channel.id)
+  const canUpdate =
+    !busy &&
+    !inProgress &&
+    channel.status !== 'up_to_date' &&
+    (channel.status === 'available' || channel.status === 'error')
 
   return (
     <section className={styles.card}>
@@ -97,31 +106,48 @@ export function UpdateCard({ channel, busy, onUpdate }: UpdateCardProps) {
         </div>
       </div>
 
-      {hasNotes && (
+      {errorText ? (
+        <div className={styles.errorBlock}>
+          <p className={styles.errorTitle}>{t('status.error')}</p>
+          <p className={styles.errorBody}>{errorText}</p>
+        </div>
+      ) : null}
+
+      {hasNotes ? (
         <div className={styles.notesBlock}>
           <button
             type="button"
             className={styles.notesToggle}
             onClick={() => setOpenNotes((v) => !v)}
-            aria-expanded={notesOpen}
+            aria-expanded={openNotes}
           >
-            <span>{isError ? t('status.error') : t('updates.releaseNotes')}</span>
+            <span>{t('updates.releaseNotes')}</span>
             <ChevronDown
               size={16}
-              className={[styles.chevron, notesOpen ? styles.chevronOpen : ''].join(' ')}
+              className={[styles.chevron, openNotes ? styles.chevronOpen : ''].join(' ')}
             />
           </button>
-          {notesOpen ? (
+          {openNotes ? (
             <div className={styles.notesBody}>
-              <Markdown source={channel.releaseNotes} />
+              <Markdown source={notes} />
             </div>
           ) : (
-            <p className={styles.notesPreview}>{markdownPreview(channel.releaseNotes)}</p>
+            <p className={styles.notesPreview}>{markdownPreview(notes)}</p>
           )}
         </div>
+      ) : (
+        <p className={styles.notesPreview}>{t('updates.noNotes')}</p>
       )}
 
-      {!hasNotes && <p className={styles.notesPreview}>{t('updates.noNotes')}</p>}
+      <a
+        className={styles.repoLink}
+        href={repoUrl}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <ExternalLink size={14} />
+        {t('updates.openGithub')}
+      </a>
 
       {inProgress && (
         <ProgressBar
@@ -139,12 +165,12 @@ export function UpdateCard({ channel, busy, onUpdate }: UpdateCardProps) {
         </span>
         <Button
           size="sm"
-          variant={channel.status === 'available' ? 'primary' : 'secondary'}
+          variant={channel.status === 'available' || isError ? 'primary' : 'secondary'}
           onClick={onUpdate}
-          disabled={busy || channel.status === 'up_to_date' || inProgress || isError}
+          disabled={!canUpdate}
         >
           <Download size={14} />
-          {t('updates.update')}
+          {isError ? t('updates.retry') : t('updates.update')}
         </Button>
       </div>
     </section>
