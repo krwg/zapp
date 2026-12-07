@@ -4,8 +4,10 @@
 
 # zapp
 
-**Тихий Windows-обход для YouTube и Discord.**  
-Soft-minimal клиент для zapret / Flowseal — в том числе **zapret2 / winws2**. Одна умная проверка подбирает режим — дальше zapp сидит в трее и не мешает.
+**Минимальный Windows-клиент для zapret.**  
+Тихий десктопный клиент с нативным ощущением для DPI-обхода на Windows. Подбирает рабочие стратегии умной проверкой, следит за доступностью сервисов и управляет движками zapret — без консольных скриптов.
+
+На Rust и Tauri. Стратегии Flowseal, включая **zapret2 / winws2**.
 
 [![Release](https://img.shields.io/github/v/release/krwg/zapp?style=flat-square&labelColor=0a0a0a&color=e8e8e8)](https://github.com/krwg/zapp/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/krwg/zapp/total?style=flat-square&labelColor=0a0a0a&color=c8c8c8)](https://github.com/krwg/zapp/releases)

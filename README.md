@@ -4,8 +4,10 @@
 
 # zapp
 
-**Quiet Windows bypass for YouTube and Discord.**  
-A soft-minimal client for zapret / Flowseal — including **zapret2 / winws2**. One Smart check finds a working mode, then zapp stays out of the way in the tray.
+**A minimal Windows client for zapret.**  
+A quiet, native-feeling desktop client for managing DPI bypass on Windows. Discover working strategies with Smart check, monitor service availability, and manage zapret engines without touching console scripts.
+
+Built around Rust and Tauri. Supports Flowseal strategies, including **zapret2 / winws2**.
 
 [![Release](https://img.shields.io/github/v/release/krwg/zapp?style=flat-square&labelColor=0a0a0a&color=e8e8e8)](https://github.com/krwg/zapp/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/krwg/zapp/total?style=flat-square&labelColor=0a0a0a&color=c8c8c8)](https://github.com/krwg/zapp/releases)
