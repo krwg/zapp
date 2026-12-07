@@ -7,9 +7,22 @@
 **Тихий Windows-обход для YouTube и Discord.**  
 Soft-minimal клиент для zapret / Flowseal — в том числе **zapret2 / winws2**. Одна умная проверка подбирает режим — дальше zapp сидит в трее и не мешает.
 
+[![Release](https://img.shields.io/github/v/release/krwg/zapp?style=flat-square&labelColor=0a0a0a&color=e8e8e8)](https://github.com/krwg/zapp/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/krwg/zapp/total?style=flat-square&labelColor=0a0a0a&color=c8c8c8)](https://github.com/krwg/zapp/releases)
+[![Smart check](https://img.shields.io/badge/Smart%20check-PDF%20%2F%20MD%20%2F%20TXT-9a9a9a?style=flat-square&labelColor=0a0a0a)](https://github.com/krwg/zapp/releases/tag/0.2.8)
+[![License](https://img.shields.io/badge/license-MIT-6e6e6e?style=flat-square&labelColor=0a0a0a)](LICENSE)
+![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11%20x64-5a5a5a?style=flat-square&labelColor=0a0a0a)
+![zapret2](https://img.shields.io/badge/engine-zapret2%20%2F%20winws2-3d3d3d?style=flat-square&labelColor=0a0a0a)
+![Tauri](https://img.shields.io/badge/ui-Tauri%202-2a2a2a?style=flat-square&labelColor=0a0a0a)
+
 [English](README.md) · [Русский](README.ru.md) · [Сайт](https://krwg.github.io/zapp/) · [Релизы](https://github.com/krwg/zapp/releases)
 
-<img src="docs/screenshots/01-overview.png" alt="zapp, главная" width="860" />
+<img
+  src="https://github.com/user-attachments/assets/663f3cac-15ca-43ca-9668-9c4c5928ed58"
+  alt="zapp, главная"
+  width="1378"
+  height="913"
+/>
 
 </div>
 
@@ -60,9 +73,40 @@ Windows 10/11 x64. Права администратора нужны один �
 
 ## Если что-то не работает
 
-Если SmartScreen блокирует установщик, нажмите *Подробнее → Выполнить в любом случае* или сначала сверьте SHA256. Если ни один режим не проходит умную проверку, закройте другие zapret, VPN и DPI-инструменты и запустите снова. Если от Flowseal `.bat` остался живой `winws.exe` / `winws2.exe` — остановите его; проверка об этом скажет.
+Если SmartScreen блокирует установщик, нажмите *Подробнее → Выполнить в любом случае* или сначала сверьте SHA256. Если ни один режим не проходит умную проверку, закройте другие zapret, VPN и DPI-инструменты и запустите снова. Если от Flowseal `.bat` остался живой `winws.exe` / `winws2.exe` — остановите его сначала (Quit из трея или щит конфликтов в zapp); умная проверка об этом скажет.
 
-Чтобы удалить zapp полностью, удалите его и согласитесь на очистку. Вручную: `%APPDATA%\app.zapp.desktop`, `%LOCALAPPDATA%\zapp` и, если есть, `%ProgramData%\zapp`.
+### YouTube всё ещё не работает
+
+- Настройте [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) (DoH/DoT). Без этого сайт может писать «нет интернета» или не открываться даже с включённым обходом.
+- На видео «Этот контент недоступен. Повторите попытку позже» — отключите блокировщик рекламы для YouTube и попробуйте снова.
+- Страница открывается, но видео тормозит или не грузится — российские edge YouTube часто болеют; см. [этот комментарий](https://github.com/Flowseal/zapret-discord-youtube/discussions/251#discussioncomment-19621478) и [discussion #251](https://github.com/Flowseal/zapret-discord-youtube/discussions/251).
+- Российские серверы YouTube вы уже отрезали у себя, а всё равно не помогает — смените режим в zapp (снова **Умная проверка** или недавний рабочий режим) и убедитесь, что Обход реально **Start**.
+
+### Discord всё ещё не работает
+
+- Тот же совет про [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5), что и для YouTube.
+- Сначала возьмите режим, на котором у вас уже открывается YouTube (рейтинг умной проверки / недавние рабочие режимы), и проверьте Discord на нём.
+- Полностью закройте Discord, очистите кэш (`%APPDATA%\discord\Cache`, `Code Cache`, `GPUCache` — Discord должен быть закрыт), затем откройте снова.
+- Проверьте Discord в браузере: https://discord.com/app. Если в браузере работает — можно пользоваться им, пока ищете лучший режим.
+- Если и в браузере нет — снова умная проверка (**Тщательный**, если Быстрый ничего полезного не дал). Нормально, когда на одном режиме YouTube есть, а Discord нет — продолжайте ранжирование.
+- Подробнее: [discussion #252](https://github.com/Flowseal/zapret-discord-youtube/discussions/252).
+
+### Античит ругается на WinDivert
+
+Обход использует WinDivert. Часть игровых античитов это замечает. Заметки upstream про скрытие / замену драйвера: [zapret-win-bundle / windivert-hide](https://github.com/bol-van/zapret-win-bundle/tree/master/windivert-hide). zapp не поставляет отдельную hide-сборку; если меняете бинарники в `bin` пакета движка — на свой страх и риск.
+
+### WinDivert остался после удаления
+
+Удалите zapp (согласитесь на очистку, если предложат). Если служба Divert всё ещё в списке:
+
+1. В `cmd`: `driverquery | find "Divert"`
+2. Затем: `sc stop <имя_из_шага_1>` и `sc delete <имя_из_шага_1>`
+
+Также удалите `%APPDATA%\app.zapp.desktop`, `%LOCALAPPDATA%\zapp` и, если есть, `%ProgramData%\zapp`.
+
+### Spotify
+
+zapret / zapp не «чинят» Spotify для аккаунтов, которые Spotify сам режет по региону. Обходные пути из Discussions к этому проекту не относятся — issues по Spotify в zapp лучше не открывать.
 
 ## Сборка из исходников
 

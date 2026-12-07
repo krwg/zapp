@@ -9,7 +9,7 @@ A soft-minimal client for zapret / Flowseal — including **zapret2 / winws2**. 
 
 [![Release](https://img.shields.io/github/v/release/krwg/zapp?style=flat-square&labelColor=0a0a0a&color=e8e8e8)](https://github.com/krwg/zapp/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/krwg/zapp/total?style=flat-square&labelColor=0a0a0a&color=c8c8c8)](https://github.com/krwg/zapp/releases)
-[![Stars](https://img.shields.io/github/stars/krwg/zapp?style=flat-square&labelColor=0a0a0a&color=9a9a9a)](https://github.com/krwg/zapp/stargazers)
+[![Smart check](https://img.shields.io/badge/Smart%20check-PDF%20%2F%20MD%20%2F%20TXT-9a9a9a?style=flat-square&labelColor=0a0a0a)](https://github.com/krwg/zapp/releases/tag/0.2.8)
 [![License](https://img.shields.io/badge/license-MIT-6e6e6e?style=flat-square&labelColor=0a0a0a)](LICENSE)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11%20x64-5a5a5a?style=flat-square&labelColor=0a0a0a)
 ![zapret2](https://img.shields.io/badge/engine-zapret2%20%2F%20winws2-3d3d3d?style=flat-square&labelColor=0a0a0a)
