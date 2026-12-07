@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to zapp are documented here.  
-Detailed release notes with installer hashes live on [GitHub Releases](https://github.com/krwg/zapp/releases); the `RELEASE_0.2.x.md` files in the repo mirror those notes.
+Detailed release notes with installer hashes live on [GitHub Releases](https://github.com/krwg/zapp/releases).
 
 Format inspired by [Keep a Changelog](https://keepachangelog.com/). Versioning follows semver for the app channel.
 
@@ -9,19 +9,19 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). Versioning f
 
 Smart check speed + fewer false fails (YouTube CDN signals, soft no longer vetoes), Markdown/TXT/PDF export, zapret2/winws2 support with Application-only auto-update (Engine stays manual), release-notes link crash fix, native TLS probes.
 
-Full notes: [RELEASE_0.2.8.md](RELEASE_0.2.8.md) · [Compare](https://github.com/krwg/zapp/compare/0.2.7...0.2.8)
+[Release](https://github.com/krwg/zapp/releases/tag/0.2.8) · [Compare](https://github.com/krwg/zapp/compare/0.2.7...0.2.8)
 
 ## [0.2.7] — 2026-11-21
 
 Path verdicts on Home, recent working modes, watchdog, first-run wizard, conflict shield, locale-aware faults, faster Start→UAC, DNS/snapshot speedups, landing page.
 
-Full notes: [RELEASE_0.2.7.md](RELEASE_0.2.7.md) · [Release](https://github.com/krwg/zapp/releases/tag/0.2.7) · [Compare](https://github.com/krwg/zapp/compare/0.2.6...0.2.7)
+[Release](https://github.com/krwg/zapp/releases/tag/0.2.7) · [Compare](https://github.com/krwg/zapp/compare/0.2.6...0.2.7)
 
 ## [0.2.6] — 2026-11-20
 
 Trust hardening (ProgramData engine + ACL, helper path allowlist), clearer errors / bug reports, richer Smart check ranking, Markdown release notes. No Telegram proxy.
 
-Full notes: [RELEASE_0.2.6.md](RELEASE_0.2.6.md) · [Release](https://github.com/krwg/zapp/releases/tag/0.2.6)
+[Release](https://github.com/krwg/zapp/releases/tag/0.2.6)
 
 ## [0.2.5] — 2026-11-18
 
