@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img width="112" height="112" alt="zapp" src="docs/screenshots/icon-128.png" />
 
@@ -41,7 +41,8 @@ zapp wraps zapret and the [Flowseal strategy pack](https://github.com/Flowseal/z
 
 zapp is not a VPN. Your IP stays visible and nothing is encrypted; the only thing that changes is how your packets look to DPI. Check that this is legal where you live.
 
-## <img src="https://img.shields.io/badge/-Install-e8e8e8?style=flat-square&logo=windows&logoColor=0a0a0a" alt="Install" height="20" /> Install
+## Install
+
 
 1. Download `zapp_*_x64-setup.exe` from [Releases](https://github.com/krwg/zapp/releases/latest) and install it.
 2. Open zapp (the first run shows a short wizard), press **Start**, approve the UAC prompt.
@@ -53,7 +54,8 @@ I recommend the NSIS `setup.exe`: on a reinstall it can wipe the old app data. T
 
 The installers are not Authenticode-signed yet ([why](docs/CODE_SIGNING_POLICY.md)), so SmartScreen may warn. Verify the hash or build from source. In-app updates are checked with minisign.
 
-## <img src="https://img.shields.io/badge/-Machine-e8e8e8?style=flat-square&logo=windows&logoColor=0a0a0a" alt="Machine" height="20" /> What it does on your machine
+## What it does on your machine
+
 
 `winws` / `winws2` uses [WinDivert](https://reqrypt.org/windivert.html), which loads a kernel driver, so it needs admin rights. zapp asks for UAC once and starts one elevated helper, `zapp-helper.exe`. The UI talks to it over a local named pipe (`\\.\pipe\zapp-helper`) with a token on every request. There is no network port. The pipe is open to your normal, unelevated user so the UI can connect. The token lives in `%LOCALAPPDATA%\zapp\helper.token` and is readable by your Windows user — any process under that account could talk to the helper; it never leaves the machine.
 
@@ -63,7 +65,8 @@ There is no telemetry. Apart from GitHub release checks, traffic goes to YouTube
 
 Antivirus and SmartScreen sometimes flag WinDivert-based tools, because a packet-filter driver looks suspicious by nature. The source is open, so you can check the installer's SHA256 or build it yourself.
 
-## <img src="https://img.shields.io/badge/-Rough%20edges-e8e8e8?style=flat-square&logo=statuspage&logoColor=0a0a0a" alt="Rough edges" height="20" /> Known rough edges
+## Known rough edges
+
 
 - Smart check and the path verdicts use TCP/HTTPS plus a light UDP check, not a real Discord or YouTube client. Voice can still fail while the web looks fine; Home shows that gap on purpose.
 - The first launch needs GitHub to download the engine pack. Updates can import a zip, but there is no offline pack browser yet.
@@ -71,18 +74,25 @@ Antivirus and SmartScreen sometimes flag WinDivert-based tools, because a packet
 - Windows 10/11 x64 only. No macOS or Linux build yet; an Android client is planned separately.
 - Plugins and Telegram bypass are being built; they are not in the current release.
 
-## <img src="https://img.shields.io/badge/-Help-e8e8e8?style=flat-square&logo=github&logoColor=0a0a0a" alt="Help" height="20" /> If something doesn't work
+## If something doesn't work
+
 
 If SmartScreen blocks the installer, choose *More info → Run anyway*, or verify the SHA256 first. If no mode passes Smart check, close other zapret, VPN or DPI tools and run it again. If a Flowseal `.bat` left `winws.exe` / `winws2.exe` running, stop it first (Quit from the tray, or let zapp’s conflict shield name it); Smart check will tell you.
 
-### <img src="https://img.shields.io/badge/-YouTube-e8e8e8?style=flat-square&logo=youtube&logoColor=0a0a0a" alt="YouTube" height="20" /> YouTube still broken
+### YouTube still broken
+
+
+<img src="https://cdn.simpleicons.org/youtube/0a0a0a" alt="YouTube" width="20" height="20" />
 
 - Set up [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) (DoH/DoT). Without it the site may say “no internet” or fail to load even with bypass on.
 - “This content isn’t available. Try again later” on the video — turn off your ad blocker for YouTube and retry.
 - The page opens but video stalls or never starts — Russian YouTube edges are often unhealthy; see [this discussion](https://github.com/Flowseal/zapret-discord-youtube/discussions/251#discussioncomment-19621478) and [discussion #251](https://github.com/Flowseal/zapret-discord-youtube/discussions/251).
 - You already blocked Russian YouTube servers on your side and it still fails — pick another mode in zapp (run **Smart check** again, or re-apply a recent working mode) and confirm Bypass is actually **Start**ed.
 
-### <img src="https://img.shields.io/badge/-Discord-e8e8e8?style=flat-square&logo=discord&logoColor=0a0a0a" alt="Discord" height="20" /> Discord still broken
+### Discord still broken
+
+
+<img src="https://cdn.simpleicons.org/discord/0a0a0a" alt="Discord" width="20" height="20" />
 
 - Same [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) tip as YouTube.
 - Prefer a mode that already opens YouTube for you (Smart check ranking / recent working modes), then test Discord on that mode.
@@ -91,11 +101,13 @@ If SmartScreen blocks the installer, choose *More info → Run anyway*, or verif
 - If Discord fails in the browser too, run Smart check again (**Thorough** if Fast found nothing useful). One mode can pass YouTube and still fail Discord — that is normal; keep ranking.
 - More detail: [discussion #252](https://github.com/Flowseal/zapret-discord-youtube/discussions/252).
 
-### <img src="https://img.shields.io/badge/-WinDivert-e8e8e8?style=flat-square&logo=windows&logoColor=0a0a0a" alt="WinDivert" height="20" /> Anticheat complains about WinDivert
+### Anticheat complains about WinDivert
+
 
 Bypass uses WinDivert. Some games’ anticheat flag that. Upstream notes on hiding / replacing the driver: [zapret-win-bundle / windivert-hide](https://github.com/bol-van/zapret-win-bundle/tree/master/windivert-hide). zapp does not ship a custom hide build; you are on your own if you swap binaries in the engine `bin` folder.
 
-### <img src="https://img.shields.io/badge/-Uninstall-e8e8e8?style=flat-square&logo=windows&logoColor=0a0a0a" alt="Uninstall" height="20" /> WinDivert left behind after uninstall
+### WinDivert left behind after uninstall
+
 
 Uninstall zapp (use the cleanup prompt when offered). If a Divert driver service is still listed:
 
@@ -104,11 +116,15 @@ Uninstall zapp (use the cleanup prompt when offered). If a Divert driver service
 
 Also remove `%APPDATA%\app.zapp.desktop`, `%LOCALAPPDATA%\zapp` and, if present, `%ProgramData%\zapp`.
 
-### <img src="https://img.shields.io/badge/-Spotify-e8e8e8?style=flat-square&logo=spotify&logoColor=0a0a0a" alt="Spotify" height="20" /> Spotify
+### Spotify
+
+
+<img src="https://cdn.simpleicons.org/spotify/0a0a0a" alt="Spotify" width="20" height="20" />
 
 zapret / zapp cannot “fix” Spotify for accounts region-blocked by Spotify itself. Workarounds people post in Discussions are unrelated to this project; please don’t open zapp issues for that.
 
-## <img src="https://img.shields.io/badge/-Build-e8e8e8?style=flat-square&logo=rust&logoColor=0a0a0a" alt="Build" height="20" /> Build from source
+## Build from source
+
 
 ```bash
 npm install
@@ -118,7 +134,8 @@ npm run tauri:build   # NSIS + MSI
 
 You need the Rust toolchain and MSVC Build Tools. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## <img src="https://img.shields.io/badge/-Docs-e8e8e8?style=flat-square&logo=gitbook&logoColor=0a0a0a" alt="Docs" height="20" /> Docs
+## Docs
+
 
 | | |
 |--|--|
@@ -127,7 +144,8 @@ You need the Rust toolchain and MSVC Build Tools. See [CONTRIBUTING.md](CONTRIBU
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting |
 | [Releases](https://github.com/krwg/zapp/releases) | Installers + SHA256 |
 
-## <img src="https://img.shields.io/badge/-Credits-e8e8e8?style=flat-square&logo=github&logoColor=0a0a0a" alt="Credits" height="20" /> Credits
+## Credits
+
 
 The engine isn't mine. zapp is the UI and the glue around it.
 
