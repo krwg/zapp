@@ -4,10 +4,10 @@
 
 # zapp
 
-**A minimal Windows client for zapret.**  
-A quiet, native-feeling desktop client for managing DPI bypass on Windows. Discover working strategies with Smart check, monitor service availability, and manage zapret engines without touching console scripts.
+**DPI bypass for Windows, without the console window.**  
+One button instead of BAT files. zapp finds a zapret strategy that works for your ISP, keeps it running quietly in the background, and tells you when YouTube or Discord stops working.
 
-Built around Rust and Tauri. Supports Flowseal strategies, including **zapret2 / winws2**.
+Built on Rust and Tauri. Supports Flowseal strategies, including **zapret2 / winws2**.
 
 [![Release](https://img.shields.io/github/v/release/krwg/zapp?style=flat-square&labelColor=0a0a0a&color=e8e8e8)](https://github.com/krwg/zapp/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/krwg/zapp/total?style=flat-square&labelColor=0a0a0a&color=c8c8c8)](https://github.com/krwg/zapp/releases)
@@ -16,100 +16,111 @@ Built around Rust and Tauri. Supports Flowseal strategies, including **zapret2 /
 ![zapret2](https://img.shields.io/badge/engine-zapret2%20%2F%20winws2-3d3d3d?style=flat-square&labelColor=0a0a0a)
 ![Tauri](https://img.shields.io/badge/ui-Tauri%202-2a2a2a?style=flat-square&labelColor=0a0a0a)
 
-[English](README.md) · [Русский](README.ru.md) · [Site](https://krwg.github.io/zapp/) · [Releases](https://github.com/krwg/zapp/releases)
+[Русский](README.ru.md) · [Site](https://krwg.github.io/zapp/) · [Releases](https://github.com/krwg/zapp/releases)
 
 <img
   src="https://github.com/user-attachments/assets/663f3cac-15ca-43ca-9668-9c4c5928ed58"
-  alt="Screenshot 2026-12-08 015933"
-  width="1378"
-  height="913"
+  alt="zapp main window"
+  width="900"
 />
 
 </div>
 
-I made zapp because I was tired of launching BAT files with a console window you shouldn’t close, guessing which Flowseal strategy fits your ISP, and babysitting `winws` by hand.
+## Why zapp
 
-zapp wraps zapret and the [Flowseal strategy pack](https://github.com/Flowseal/zapret-discord-youtube) in a small Tauri app. Press Start on the Bypass card, approve UAC once, and `winws` / `winws2` runs hidden in the background. Pack **2.x** (zapret2) is supported when you install that Engine; older packs keep working until you choose to update.
+I made zapp because I was tired of launching BAT files with a console window you shouldn't close, guessing which Flowseal strategy fits your ISP, and babysitting `winws` by hand.
 
-- **Smart check** tries modes against YouTube and Discord and ranks what passes. It cares about real signals (CDN / API for YouTube, Discord web + light voice checks), not a flaky marketing apex alone. **Fast** (default) stops early when a mode scores strongly; **Thorough** digs deeper and ranks soft paths too. Export the run as Markdown, text, or a monochrome PDF.
-- **Home** reports YouTube, Discord web and Discord voice separately, because one can work while another doesn’t.
-- Modes that worked before are kept, so you can re-apply one in a click.
-- While bypass is on, a **watchdog** (on by default, every few minutes; can be turned off in Settings) rechecks quietly and can re-run Smart check if you enable auto re-check.
-- Before Start, zapp names competing tools such as GoodbyeDPI or other zapret GUIs.
-- **Application**, **Engine** and **Strategies** update as separate channels. Auto-install covers the app; Engine (including a jump to Flowseal 2.x) stays a conscious click. English / Russian UI, light and dark themes, tray icon.
+Press **Start**, approve UAC once, and `winws` / `winws2` runs hidden in the background. That's the whole daily routine.
 
-**In progress:** plugin hooks, and Telegram bypass — already under way, not shipping yet.  
-**Planned:** a mobile Android client (separate engine under the same zapp UI ideas — not a port of winws/WinDivert).
+## What you get
 
-zapp is not a VPN. Your IP stays visible and nothing is encrypted; the only thing that changes is how your packets look to DPI. Check that this is legal where you live.
+- **Smart check.** Tries modes against YouTube and Discord and ranks the ones that pass. It looks at real signals (CDN and API for YouTube, Discord web plus light voice checks), not at a flaky marketing domain alone. **Fast** (default) stops early when a mode scores well. **Thorough** digs deeper and ranks soft paths too. Export the run as Markdown, text or a monochrome PDF.
+- **Honest status.** Home reports YouTube, Discord web and Discord voice separately, because one can work while another doesn't.
+- **One-click return.** Modes that worked before are remembered, so you can re-apply one instantly.
+- **Watchdog.** While bypass is on, zapp rechecks quietly every few minutes (on by default, can be turned off in Settings) and can re-run Smart check for you if you enable auto re-check.
+- **Conflict shield.** Before Start, zapp names competing tools such as GoodbyeDPI or other zapret GUIs.
+- **Separate update channels.** Application, Engine and Strategies update independently. The app can auto-install; Engine (including the jump to Flowseal 2.x) is always a conscious click.
+- **Native feel.** English and Russian UI, light and dark themes, tray icon.
+
+**In progress:** plugin hooks and Telegram bypass. Both are under way and not in the current release.  
+**Planned:** a mobile Android client, with a separate engine under the same zapp UI ideas. It will not be a port of winws/WinDivert.
+
+> zapp is not a VPN. Your IP stays visible and nothing is encrypted; only the way your packets look to DPI changes. Check that using it is legal where you live.
+
+---
 
 ## Install
-
 
 1. Download `zapp_*_x64-setup.exe` from [Releases](https://github.com/krwg/zapp/releases/latest) and install it.
 2. Open zapp (the first run shows a short wizard), press **Start**, approve the UAC prompt.
 3. Wait while the engine pack downloads, then run **Smart check**.
 
-Windows 10/11 x64. Admin rights are needed once, to start the helper.
+Requirements: Windows 10/11 x64. Admin rights are needed once, to start the helper.
 
-I recommend the NSIS `setup.exe`: on a reinstall it can wipe the old app data. The `.msi` works too but has no cleanup page. SHA256 sums are in each release.
+Prefer the NSIS `setup.exe`: on reinstall it can wipe old app data. The `.msi` works too but has no cleanup page. SHA256 sums are published with each release.
 
-The installers are not Authenticode-signed yet ([why](docs/CODE_SIGNING_POLICY.md)), so SmartScreen may warn. Verify the hash or build from source. In-app updates are checked with minisign.
+The installers are not Authenticode-signed yet ([why](docs/CODE_SIGNING_POLICY.md)), so SmartScreen may warn. Verify the hash or build from source. In-app updates are verified with minisign.
 
 ## What it does on your machine
 
+**Privilege model.** `winws` / `winws2` uses [WinDivert](https://reqrypt.org/windivert.html), which loads a kernel driver, so it needs admin rights. zapp asks for UAC once and starts a single elevated helper, `zapp-helper.exe`. The UI talks to it over a local named pipe (`\\.\pipe\zapp-helper`) with a token on every request. There is no network port.
 
-`winws` / `winws2` uses [WinDivert](https://reqrypt.org/windivert.html), which loads a kernel driver, so it needs admin rights. zapp asks for UAC once and starts one elevated helper, `zapp-helper.exe`. The UI talks to it over a local named pipe (`\\.\pipe\zapp-helper`) with a token on every request. There is no network port. The pipe is open to your normal, unelevated user so the UI can connect. The token lives in `%LOCALAPPDATA%\zapp\helper.token` and is readable by your Windows user — any process under that account could talk to the helper; it never leaves the machine.
+The pipe is open to your normal, unelevated user so the UI can connect. The token lives in `%LOCALAPPDATA%\zapp\helper.token` and is readable by your Windows user. Any process under that account could talk to the helper. The token never leaves the machine.
 
-The engine pack is downloaded from GitHub on first run and when Engine or Strategies update. New installs (and elevated Engine installs) keep it in `%ProgramData%\zapp\engine\`, writable only by admins. Older packs and fallbacks use `%APPDATA%\app.zapp.desktop\engine\`. After an app upgrade, your existing pack keeps working; the next Engine install prefers ProgramData. Moving to Flowseal **2.0** is optional and manual.
+**Engine pack.** It is downloaded from GitHub on first run and whenever Engine or Strategies update.
 
-There is no telemetry. Apart from GitHub release checks, traffic goes to YouTube, Discord and hosts you add — when you run Smart check, when Home opens with bypass on (silent site probes), and while the watchdog is active. Settings and logs live in `%APPDATA%\app.zapp.desktop\`, helper state in `%LOCALAPPDATA%\zapp\`.
+| Location | Used for |
+|---|---|
+| `%ProgramData%\zapp\engine\` | New installs and elevated Engine installs. Writable by admins only. |
+| `%APPDATA%\app.zapp.desktop\engine\` | Older packs and fallbacks. |
 
-Antivirus and SmartScreen sometimes flag WinDivert-based tools, because a packet-filter driver looks suspicious by nature. The source is open, so you can check the installer's SHA256 or build it yourself.
+After an app upgrade your existing pack keeps working; the next Engine install prefers ProgramData. Moving to Flowseal **2.0** is optional and manual.
+
+**Network and data.** There is no telemetry. Apart from GitHub release checks, traffic goes only to YouTube, Discord and hosts you add: during Smart check, when Home opens with bypass on (silent site probes), and while the watchdog is active.
+
+Settings and logs live in `%APPDATA%\app.zapp.desktop\`, helper state in `%LOCALAPPDATA%\zapp\`.
+
+**Antivirus.** Antivirus and SmartScreen sometimes flag WinDivert-based tools, because a packet-filter driver looks suspicious by nature. The source is open: check the installer's SHA256 or build it yourself.
 
 ## Known rough edges
 
-
-- Smart check and the path verdicts use TCP/HTTPS plus a light UDP check, not a real Discord or YouTube client. Voice can still fail while the web looks fine; Home shows that gap on purpose.
+- Smart check and path verdicts use TCP/HTTPS plus a light UDP check, not a real Discord or YouTube client. Voice can still fail while the web looks fine; Home shows that gap on purpose.
 - The first launch needs GitHub to download the engine pack. Updates can import a zip, but there is no offline pack browser yet.
-- Closing the window hides zapp in the tray and it keeps running. Quit from the tray before reinstalling (Quit also stops `winws` and the helper), or the setup can’t replace `zapp.exe`.
-- Windows 10/11 x64 only. No macOS or Linux build yet; an Android client is planned separately.
-- Plugins and Telegram bypass are being built; they are not in the current release.
+- Closing the window hides zapp in the tray and it keeps running. Quit from the tray before reinstalling (Quit also stops `winws` and the helper), or setup can't replace `zapp.exe`.
+- Windows 10/11 x64 only. No macOS or Linux build; an Android client is planned separately.
+- Plugins and Telegram bypass are not in the current release.
 
 ## If something doesn't work
 
+If SmartScreen blocks the installer, choose *More info → Run anyway*, or verify the SHA256 first.
 
-If SmartScreen blocks the installer, choose *More info → Run anyway*, or verify the SHA256 first. If no mode passes Smart check, close other zapret, VPN or DPI tools and run it again. If a Flowseal `.bat` left `winws.exe` / `winws2.exe` running, stop it first (Quit from the tray, or let zapp’s conflict shield name it); Smart check will tell you.
+If no mode passes Smart check, close other zapret, VPN or DPI tools and run it again. If a Flowseal `.bat` left `winws.exe` / `winws2.exe` running, stop it first (Quit from the tray, or let zapp's conflict shield name it). Smart check will tell you.
 
 ### YouTube still broken
 
-
 <img src="brand/icons/youtube.svg" alt="YouTube" width="20" height="20" />
 
-- Set up [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) (DoH/DoT). Without it the site may say “no internet” or fail to load even with bypass on.
-- “This content isn’t available. Try again later” on the video — turn off your ad blocker for YouTube and retry.
-- The page opens but video stalls or never starts — Russian YouTube edges are often unhealthy; see [this discussion](https://github.com/Flowseal/zapret-discord-youtube/discussions/251#discussioncomment-19621478) and [discussion #251](https://github.com/Flowseal/zapret-discord-youtube/discussions/251).
-- You already blocked Russian YouTube servers on your side and it still fails — pick another mode in zapp (run **Smart check** again, or re-apply a recent working mode) and confirm Bypass is actually **Start**ed.
+- Set up [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) (DoH/DoT). Without it the site may say "no internet" or fail to load even with bypass on.
+- "This content isn't available. Try again later" on the video: turn off your ad blocker for YouTube and retry.
+- The page opens but video stalls or never starts: Russian YouTube edges are often unhealthy. See [this comment](https://github.com/Flowseal/zapret-discord-youtube/discussions/251#discussioncomment-19621478) and [discussion #251](https://github.com/Flowseal/zapret-discord-youtube/discussions/251).
+- You already blocked Russian YouTube servers on your side and it still fails: pick another mode (run **Smart check** again, or re-apply a recent working mode) and confirm Bypass is actually **Start**ed.
 
 ### Discord still broken
 
-
 <img src="brand/icons/discord.svg" alt="Discord" width="20" height="20" />
 
-- Same [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) tip as YouTube.
-- Prefer a mode that already opens YouTube for you (Smart check ranking / recent working modes), then test Discord on that mode.
-- Quit Discord fully, clear its local cache (`%APPDATA%\discord\Cache`, `Code Cache`, `GPUCache` — close Discord first), then reopen.
-- Try Discord in the browser: https://discord.com/app. If the browser works, you can use that while hunting a better mode.
-- If Discord fails in the browser too, run Smart check again (**Thorough** if Fast found nothing useful). One mode can pass YouTube and still fail Discord — that is normal; keep ranking.
+- Apply the same [Secure DNS](https://github.com/Flowseal/zapret-discord-youtube#%EF%B8%8F%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5) tip as for YouTube.
+- Prefer a mode that already opens YouTube for you (Smart check ranking or recent working modes), then test Discord on it.
+- Quit Discord fully, clear its local cache (`%APPDATA%\discord\Cache`, `Code Cache`, `GPUCache`; close Discord first), then reopen.
+- Try Discord in the browser: <https://discord.com/app>. If it works there, use that while you hunt for a better mode.
+- If the browser fails too, run Smart check again (**Thorough** if Fast found nothing useful). One mode can pass YouTube and still fail Discord; that is normal, keep ranking.
 - More detail: [discussion #252](https://github.com/Flowseal/zapret-discord-youtube/discussions/252).
 
 ### Anticheat complains about WinDivert
 
-
-Bypass uses WinDivert. Some games’ anticheat flag that. Upstream notes on hiding / replacing the driver: [zapret-win-bundle / windivert-hide](https://github.com/bol-van/zapret-win-bundle/tree/master/windivert-hide). zapp does not ship a custom hide build; you are on your own if you swap binaries in the engine `bin` folder.
+Bypass uses WinDivert, and some games' anticheat flags it. Upstream notes on hiding or replacing the driver: [zapret-win-bundle / windivert-hide](https://github.com/bol-van/zapret-win-bundle/tree/master/windivert-hide). zapp does not ship a custom hide build; if you swap binaries in the engine `bin` folder, you are on your own.
 
 ### WinDivert left behind after uninstall
-
 
 Uninstall zapp (use the cleanup prompt when offered). If a Divert driver service is still listed:
 
@@ -120,13 +131,11 @@ Also remove `%APPDATA%\app.zapp.desktop`, `%LOCALAPPDATA%\zapp` and, if present,
 
 ### Spotify
 
-
 <img src="brand/icons/spotify.svg" alt="Spotify" width="20" height="20" />
 
-zapret / zapp cannot “fix” Spotify for accounts region-blocked by Spotify itself. Workarounds people post in Discussions are unrelated to this project; please don’t open zapp issues for that.
+zapret / zapp cannot fix Spotify for accounts region-blocked by Spotify itself. Workarounds people post in Discussions are unrelated to this project; please don't open zapp issues for that.
 
 ## Build from source
-
 
 ```bash
 npm install
@@ -138,7 +147,6 @@ You need the Rust toolchain and MSVC Build Tools. See [CONTRIBUTING.md](CONTRIBU
 
 ## Docs
 
-
 | | |
 |--|--|
 | [docs/](docs/README.md) | How it works, privacy, troubleshooting, architecture |
@@ -147,7 +155,6 @@ You need the Rust toolchain and MSVC Build Tools. See [CONTRIBUTING.md](CONTRIBU
 | [Releases](https://github.com/krwg/zapp/releases) | Installers + SHA256 |
 
 ## Credits
-
 
 The engine isn't mine. zapp is the UI and the glue around it.
 
