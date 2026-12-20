@@ -57,7 +57,7 @@ pub fn load_settings(app_data: &Path) -> Option<AppSettings> {
 pub fn save_settings(app_data: &Path, settings: &AppSettings) {
     let _ = fs::create_dir_all(app_data);
     if let Ok(body) = serde_json::to_string_pretty(settings) {
-        let _ = fs::write(settings_path(app_data), body);
+        let _ = crate::util::atomic_write(&settings_path(app_data), body.as_bytes());
     }
 }
 
@@ -71,7 +71,7 @@ pub fn load_session(app_data: &Path) -> SessionState {
 pub fn save_session(app_data: &Path, session: &SessionState) {
     let _ = fs::create_dir_all(app_data);
     if let Ok(body) = serde_json::to_string_pretty(session) {
-        let _ = fs::write(session_path(app_data), body);
+        let _ = crate::util::atomic_write(&session_path(app_data), body.as_bytes());
     }
 }
 

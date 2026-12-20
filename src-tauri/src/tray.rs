@@ -1,7 +1,3 @@
-
-
-
-
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -19,12 +15,44 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
-pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
-    let show_i = MenuItem::with_id(app, "show", "Открыть zapp", true, None::<&str>)?;
-    let toggle_i = MenuItem::with_id(app, "toggle", "Вкл / Выкл обход", true, None::<&str>)?;
+fn tray_locale<R: Runtime>(app: &AppHandle<R>) -> String {
+    app.try_state::<AppState>()
+        .map(|s| s.snapshot().settings.ui_locale)
+        .unwrap_or_else(|| "en".into())
+}
+
+fn labels(locale: &str) -> (&'static str, &'static str, &'static str, &'static str) {
+    if locale.eq_ignore_ascii_case("ru") {
+        ("Открыть zapp", "Вкл / Выкл обход", "Выйти", "zapp — обход DPI")
+    } else {
+        ("Open zapp", "Toggle bypass", "Quit", "zapp — DPI bypass")
+    }
+}
+
+fn build_menu<R: Runtime>(app: &AppHandle<R>, locale: &str) -> tauri::Result<Menu<R>> {
+    let (show, toggle, quit, _) = labels(locale);
+    let show_i = MenuItem::with_id(app, "show", show, true, None::<&str>)?;
+    let toggle_i = MenuItem::with_id(app, "toggle", toggle, true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let quit_i = MenuItem::with_id(app, "quit", "Выйти", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show_i, &toggle_i, &sep, &quit_i])?;
+    let quit_i = MenuItem::with_id(app, "quit", quit, true, None::<&str>)?;
+    Menu::with_items(app, &[&show_i, &toggle_i, &sep, &quit_i])
+}
+
+pub fn apply_tray_locale<R: Runtime>(app: &AppHandle<R>, locale: &str) {
+    let Some(tray) = app.tray_by_id("main") else {
+        return;
+    };
+    let (_, _, _, tooltip) = labels(locale);
+    let _ = tray.set_tooltip(Some(tooltip));
+    if let Ok(menu) = build_menu(app, locale) {
+        let _ = tray.set_menu(Some(menu));
+    }
+}
+
+pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
+    let locale = tray_locale(app);
+    let menu = build_menu(app, &locale)?;
+    let (_, _, _, tooltip) = labels(&locale);
 
     let icon = app
         .default_window_icon()
@@ -34,7 +62,7 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let _tray = TrayIconBuilder::with_id("main")
         .icon(icon)
         .menu(&menu)
-        .tooltip("zapp — обход DPI")
+        .tooltip(tooltip)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "show" => show_main_window(app),
@@ -61,7 +89,6 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
             }
             "quit" => {
                 if let Some(state) = app.try_state::<AppState>() {
-
                     state.clear_bypass_desired();
                     state.engine.shutdown_for_exit();
                 }

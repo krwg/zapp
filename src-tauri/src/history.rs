@@ -49,7 +49,8 @@ impl HistoryLog {
         let mut events = self.events.lock().expect("history lock");
         events.insert(0, event);
         events.truncate(MAX_EVENTS);
-        let _ = fs::write(&self.path, serde_json::to_string_pretty(&*events).unwrap_or_default());
+        let body = serde_json::to_string_pretty(&*events).unwrap_or_default();
+        let _ = crate::util::atomic_write(&self.path, body.as_bytes());
     }
 
     #[allow(dead_code)]

@@ -171,7 +171,11 @@ pub fn update_settings(
     patch: SettingsPatch,
 ) -> AppSettings {
     let sync_autostart = patch.start_with_system;
+    let locale_changed = patch.ui_locale.is_some();
     let settings = state.update_settings(patch);
+    if locale_changed {
+        crate::tray::apply_tray_locale(&app, &settings.ui_locale);
+    }
     if let Some(enabled) = sync_autostart {
         use tauri_plugin_autostart::ManagerExt;
         let autolaunch = app.autolaunch();
