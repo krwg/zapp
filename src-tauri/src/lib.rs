@@ -183,6 +183,9 @@ pub fn run() {
                     }
                     loop {
                         std::thread::sleep(Duration::from_secs(5));
+                        if crate::network::session_ending() {
+                            break;
+                        }
                         let now = SystemTime::now();
                         let gap = now.duration_since(last).unwrap_or_default();
                         last = now;
@@ -262,6 +265,7 @@ pub fn run() {
         .expect("error while building zapp")
         .run(|app, event| {
             if matches!(event, RunEvent::Exit | RunEvent::ExitRequested { .. }) {
+                crate::network::mark_session_ending();
                 if let Some(state) = app.try_state::<AppState>() {
                     state.engine.shutdown_for_exit();
                 }

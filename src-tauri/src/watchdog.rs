@@ -23,6 +23,9 @@ pub fn spawn_watchdog(app: AppHandle) {
     std::thread::spawn(move || {
         loop {
             std::thread::sleep(Duration::from_secs(30));
+            if crate::network::session_ending() {
+                break;
+            }
             let Some(state) = app.try_state::<AppState>() else {
                 continue;
             };
