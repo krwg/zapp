@@ -4,6 +4,7 @@
 
 mod client;
 pub mod paths;
+mod pipe;
 mod protocol;
 mod server;
 

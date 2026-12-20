@@ -2,7 +2,6 @@
 
 
 
-use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -88,11 +87,10 @@ pub fn serve() -> Result<(), String> {
 
     for conn in listener.incoming() {
         let Ok(mut stream) = conn else { continue };
-        let mut reader = BufReader::new(&mut stream);
-        let mut line = String::new();
-        if reader.read_line(&mut line).is_err() {
-            continue;
-        }
+        let line = match super::pipe::read_line_timeout(&mut stream, Duration::from_secs(15)) {
+            Ok(line) => line,
+            Err(_) => continue,
+        };
         let line = line.trim();
         if line.is_empty() {
             continue;
@@ -109,7 +107,7 @@ pub fn serve() -> Result<(), String> {
         };
 
         if let Ok(payload) = serde_json::to_string(&response) {
-            let _ = writeln!(stream, "{payload}");
+            let _ = super::pipe::write_line_timeout(&mut stream, &payload, Duration::from_secs(10));
         }
 
         if matches!(parsed, Ok(HelperRequest::Shutdown { .. })) {

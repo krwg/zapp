@@ -3,7 +3,6 @@
 
 
 use std::fs;
-use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -115,20 +114,28 @@ fn helper_pipe_alive_quick() -> bool {
 
 fn request_with_timeout(
     req: &HelperRequest,
-    _read_timeout: Duration,
+    read_timeout: Duration,
 ) -> Result<HelperResponse, EngineFault> {
     let mut stream = connect_helper()?;
 
     let payload = serde_json::to_string(req)
         .map_err(|e| EngineFault::new(FaultCode::Unknown, e.to_string()))?;
-    writeln!(stream, "{payload}")
+    super::pipe::write_line_timeout(&mut stream, &payload, Duration::from_secs(5))
         .map_err(|e| EngineFault::new(FaultCode::Unknown, format!("helper write: {e}")))?;
 
-    let mut reader = BufReader::new(stream);
-    let mut line = String::new();
-    reader
-        .read_line(&mut line)
-        .map_err(|e| EngineFault::new(FaultCode::Unknown, format!("helper read: {e}")))?;
+    let line = super::pipe::read_line_timeout(&mut stream, read_timeout).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::TimedOut {
+            EngineFault::new(
+                FaultCode::Unknown,
+                format!(
+                    "helper read timed out after {}ms",
+                    read_timeout.as_millis()
+                ),
+            )
+        } else {
+            EngineFault::new(FaultCode::Unknown, format!("helper read: {e}"))
+        }
+    })?;
 
     serde_json::from_str(line.trim()).map_err(|e| {
         EngineFault::new(
