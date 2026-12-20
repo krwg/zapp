@@ -301,6 +301,15 @@ impl UpdateManager {
         fs::create_dir_all(&downloads).map_err(|e| AppError::from(e.to_string()))?;
         let archive_path = downloads.join(&asset.name);
 
+        let expected = crate::engine::integrity::expected_asset_sha256(
+            &asset,
+            release.body.as_deref(),
+        )
+        .map_err(|e| {
+            self.mark_error(id, e.to_string());
+            e
+        })?;
+
         download_with_progress(&asset_download_url(&asset), &archive_path, |pct| {
             let mut channels = self.channels.lock().expect("updates lock");
             if let Some(channel) = channels.iter_mut().find(|c| c.id == id) {
@@ -313,6 +322,11 @@ impl UpdateManager {
             self.mark_error(id, e.to_string());
             e
         })?;
+
+        if let Err(e) = crate::engine::integrity::verify_file_sha256(&archive_path, &expected) {
+            self.mark_error(id, e.to_string());
+            return Err(e);
+        }
 
         self.install_flowseal_zip(
             &archive_path,
@@ -335,6 +349,13 @@ impl UpdateManager {
                     channel.status = UpdateChannelStatus::Installing;
                     channel.download_progress = Some(100);
                 }
+            }
+        }
+        if let Some(expected) = sidecar_sha256(archive) {
+            if let Err(e) = crate::engine::integrity::verify_file_sha256(archive, &expected) {
+                self.mark_error(UpdateChannelId::Engine, e.to_string());
+                self.mark_error(UpdateChannelId::Strategies, e.to_string());
+                return Err(e);
             }
         }
         self.install_flowseal_zip(archive, None, UpdateChannelId::Engine, None, None)
@@ -1097,4 +1118,26 @@ fn flatten_pack_to_version_dir(dest: &Path, nested: &Path) -> AppResult<PathBuf>
     }
 
     Ok(dest.to_path_buf())
+}
+
+fn sidecar_sha256(archive: &Path) -> Option<String> {
+    let mut candidates = Vec::new();
+    if let Some(name) = archive.file_name().and_then(|s| s.to_str()) {
+        candidates.push(archive.with_file_name(format!("{name}.sha256")));
+        candidates.push(archive.with_extension("sha256"));
+    }
+    for path in candidates {
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
+        let first = text
+            .lines()
+            .map(str::trim)
+            .find(|line| !line.is_empty() && !line.starts_with('#'))?;
+        let token = first.split_whitespace().next().unwrap_or(first);
+        if let Some(hex) = crate::engine::integrity::parse_sha256_digest(token) {
+            return Some(hex);
+        }
+    }
+    None
 }

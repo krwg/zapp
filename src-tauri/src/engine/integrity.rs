@@ -49,6 +49,10 @@ pub fn parse_sha256_digest(digest: &str) -> Option<String> {
 }
 
 
+pub fn expected_asset_sha256(asset: &GithubAsset, body: Option<&str>) -> AppResult<String> {
+    expected_app_sha256(asset, body)
+}
+
 pub fn expected_app_sha256(asset: &GithubAsset, body: Option<&str>) -> AppResult<String> {
     if let Some(d) = asset.digest.as_deref().and_then(parse_sha256_digest) {
         return Ok(d);
