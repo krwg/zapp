@@ -56,17 +56,40 @@ pub fn current_fingerprint() -> NetworkFingerprint {
 fn default_gateway_v4() -> Option<String> {
     #[cfg(windows)]
     {
-        use windows_sys::Win32::NetworkManagement::IpHelper::{GetBestRoute, MIB_IPFORWARDROW};
+        use windows_sys::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
+        use windows_sys::Win32::NetworkManagement::IpHelper::{
+            GetIpForwardTable, MIB_IPFORWARDTABLE,
+        };
 
-        let mut row = unsafe { std::mem::zeroed::<MIB_IPFORWARDROW>() };
-        let status = unsafe { GetBestRoute(0, 0, &mut row) };
+        let mut size = 0u32;
+        let first = unsafe { GetIpForwardTable(std::ptr::null_mut(), &mut size, 1) };
+        if first != ERROR_INSUFFICIENT_BUFFER || size == 0 {
+            return None;
+        }
+        let mut buf = vec![0u8; size as usize];
+        let table = buf.as_mut_ptr() as *mut MIB_IPFORWARDTABLE;
+        let status = unsafe { GetIpForwardTable(table, &mut size, 1) };
         if status != 0 {
             return None;
         }
-        let hop = row.dwForwardNextHop;
-        if hop == 0 {
-            return None;
+        let table = unsafe { &*table };
+        let count = table.dwNumEntries as usize;
+        let rows = unsafe { std::slice::from_raw_parts(table.table.as_ptr(), count) };
+        let mut best: Option<(u32, u32)> = None;
+        for row in rows {
+            if !is_default_v4(row) {
+                continue;
+            }
+            let hop = row.dwForwardNextHop;
+            if hop == 0 {
+                continue;
+            }
+            let metric = row.dwForwardMetric1;
+            if best.map(|(m, _)| metric < m).unwrap_or(true) {
+                best = Some((metric, hop));
+            }
         }
+        let hop = best?.1;
         let b = hop.to_le_bytes();
         Some(format!("{}.{}.{}.{}", b[0], b[1], b[2], b[3]))
     }
@@ -74,6 +97,11 @@ fn default_gateway_v4() -> Option<String> {
     {
         None
     }
+}
+
+#[cfg(windows)]
+fn is_default_v4(row: &windows_sys::Win32::NetworkManagement::IpHelper::MIB_IPFORWARDROW) -> bool {
+    row.dwForwardDest == 0 && row.dwForwardMask == 0
 }
 
 fn wlan_ssid() -> Option<String> {
