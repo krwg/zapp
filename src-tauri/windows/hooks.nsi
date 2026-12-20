@@ -7,9 +7,23 @@ Var CleanCheckbox
 ; Shown first. Skipped when there is nothing left from a previous zapp run.
 Page custom PageCleanData PageLeaveCleanData
 
+!macro ZappStopProcesses
+  nsExec::ExecToLog 'taskkill /F /IM zapp.exe'
+  Pop $0
+  nsExec::ExecToLog 'taskkill /F /IM zapp-helper.exe'
+  Pop $0
+  nsExec::ExecToLog 'taskkill /F /IM winws2.exe'
+  Pop $0
+  nsExec::ExecToLog 'taskkill /F /IM winws.exe'
+  Pop $0
+  Sleep 600
+!macroend
+
 Function PageCleanData
   IfFileExists "$APPDATA\app.zapp.desktop\*.*" show 0
   IfFileExists "$LOCALAPPDATA\app.zapp.desktop\*.*" show 0
+  IfFileExists "$LOCALAPPDATA\zapp\*.*" show 0
+  IfFileExists "$PROGRAMDATA\zapp\*.*" show 0
   Abort
 
   show:
@@ -20,10 +34,10 @@ Function PageCleanData
     Abort
   ${EndIf}
 
-  ${NSD_CreateLabel} 0 0 100% 48u "Найдены данные прошлой установки zapp.$\r$\nУдалить настройки, логи и скачанный движок zapret?$\r$\nRemove previous settings, logs, and the downloaded zapret engine?"
+  ${NSD_CreateLabel} 0 0 100% 56u "Найдены данные прошлой установки zapp.$\r$\nУдалить настройки, helper, логи и скачанный движок zapret?$\r$\nRemove previous settings, helper files, logs, and the downloaded zapret engine?"
   Pop $0
 
-  ${NSD_CreateCheckbox} 0 56u 100% 16u "Полная очистка / Full cleanup"
+  ${NSD_CreateCheckbox} 0 64u 100% 16u "Полная очистка / Full cleanup"
   Pop $CleanCheckbox
   ${NSD_Check} $CleanCheckbox
 
@@ -35,13 +49,7 @@ Function PageLeaveCleanData
 FunctionEnd
 
 !macro ZappWipeBody
-  nsExec::ExecToLog 'taskkill /F /IM zapp.exe'
-  Pop $0
-  nsExec::ExecToLog 'taskkill /F /IM winws2.exe'
-  Pop $0
-  nsExec::ExecToLog 'taskkill /F /IM winws.exe'
-  Pop $0
-  Sleep 600
+  !insertmacro ZappStopProcesses
 
   ClearErrors
   RMDir /r "$APPDATA\app.zapp.desktop"
@@ -56,6 +64,20 @@ FunctionEnd
     MessageBox MB_ICONEXCLAMATION "Не удалось полностью удалить:$\n$LOCALAPPDATA\app.zapp.desktop$\n$\nУстановка продолжится."
     ClearErrors
   ${EndIf}
+
+  ClearErrors
+  RMDir /r "$LOCALAPPDATA\zapp"
+  ${If} ${Errors}
+    MessageBox MB_ICONEXCLAMATION "Не удалось полностью удалить:$\n$LOCALAPPDATA\zapp$\n$\nУстановка продолжится."
+    ClearErrors
+  ${EndIf}
+
+  ClearErrors
+  RMDir /r "$PROGRAMDATA\zapp"
+  ${If} ${Errors}
+    MessageBox MB_ICONEXCLAMATION "Не удалось полностью удалить:$\n$PROGRAMDATA\zapp$\n$\nУстановка продолжится. Для очистки ProgramData может понадобиться запуск от администратора."
+    ClearErrors
+  ${EndIf}
 !macroend
 
 Function CleanZappData
@@ -67,30 +89,24 @@ Function un.CleanZappData
 FunctionEnd
 
 !macro NSIS_HOOK_PREINSTALL
-  nsExec::ExecToLog 'taskkill /F /IM zapp.exe'
-  Pop $0
-  Sleep 400
+  !insertmacro ZappStopProcesses
   ${If} $CleanData == ${BST_CHECKED}
     Call CleanZappData
   ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
-  nsExec::ExecToLog 'taskkill /F /IM zapp.exe'
-  Pop $0
-  nsExec::ExecToLog 'taskkill /F /IM winws2.exe'
-  Pop $0
-  nsExec::ExecToLog 'taskkill /F /IM winws.exe'
-  Pop $0
-  Sleep 400
+  !insertmacro ZappStopProcesses
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
   IfFileExists "$APPDATA\app.zapp.desktop\*.*" ask 0
-  IfFileExists "$LOCALAPPDATA\app.zapp.desktop\*.*" ask done
+  IfFileExists "$LOCALAPPDATA\app.zapp.desktop\*.*" ask 0
+  IfFileExists "$LOCALAPPDATA\zapp\*.*" ask 0
+  IfFileExists "$PROGRAMDATA\zapp\*.*" ask done
   Goto done
   ask:
-    MessageBox MB_YESNO|MB_ICONQUESTION "Удалить также данные zapp (настройки и скачанный движок)?" IDYES wipe IDNO done
+    MessageBox MB_YESNO|MB_ICONQUESTION "Удалить также данные zapp (настройки, helper и скачанный движок)?" IDYES wipe IDNO done
   wipe:
     Call un.CleanZappData
   done:
