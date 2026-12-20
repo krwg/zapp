@@ -380,7 +380,9 @@ impl AppState {
             let out = existing.clone();
             drop(store);
             self.engine.set_active_strategy(selected_name.clone());
-            let _ = self.engine.start(Some(&selected_name));
+            if self.engine.start(Some(&selected_name)).is_ok() {
+                self.remember_bypass_desired(true);
+            }
             self.history.push(
                 "profile",
                 format!("Applied diagnostic strategy '{selected_name}'"),
@@ -404,7 +406,9 @@ impl AppState {
         store.profiles.insert(0, profile.clone());
         drop(store);
         self.engine.set_active_strategy(selected_name.clone());
-        let _ = self.engine.start(Some(&selected_name));
+        if self.engine.start(Some(&selected_name)).is_ok() {
+            self.remember_bypass_desired(true);
+        }
         Ok(profile)
     }
 

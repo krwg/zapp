@@ -620,6 +620,7 @@ fn run_diagnostics_worker_inner(
         apply_best(&state, name);
         match state.engine.start_no_elevate(Some(name)) {
             Ok(_) => {
+                state.remember_bypass_desired(true);
                 state.history.push(
                     "diagnostics",
                     format!(
@@ -775,5 +776,8 @@ fn restore_previous(state: &AppState, snapshot: &Snapshot) {
         } else {
             let _ = state.engine.start_no_elevate(None);
         }
+        state.remember_bypass_desired(true);
+    } else {
+        state.remember_bypass_desired(false);
     }
 }
