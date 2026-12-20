@@ -595,9 +595,21 @@ impl AppState {
         id: UpdateChannelId,
         app: Option<&AppHandle>,
     ) -> AppResult<(UpdateChannel, bool)> {
-        let outcome = self.updates.update_channel(id, app)?;
-        self.apply_update_outcome(&outcome)?;
-        Ok((outcome.channel, outcome.restart_required))
+        let pause = matches!(id, UpdateChannelId::Engine | UpdateChannelId::Strategies);
+        let was_live = if pause {
+            self.pause_engine_for_pack_swap()
+        } else {
+            false
+        };
+        let result = (|| {
+            let outcome = self.updates.update_channel(id, app)?;
+            self.apply_update_outcome(&outcome)?;
+            Ok((outcome.channel, outcome.restart_required))
+        })();
+        if pause {
+            self.resume_engine_after_pack_swap(was_live);
+        }
+        result
     }
 
 
@@ -613,13 +625,52 @@ impl AppState {
                 .set_title("Import engine pack")
                 .pick_file()
                 .ok_or_else(|| AppError::from("Import cancelled"))?;
-            let outcome = self.updates.import_engine_zip(&path)?;
-            self.apply_update_outcome(&outcome)?;
-            self.history.push(
-                "engine",
-                format!("Imported engine pack from {}", path.display()),
-            );
-            Ok(outcome.channel)
+            let was_live = self.pause_engine_for_pack_swap();
+            let result = (|| {
+                let outcome = self.updates.import_engine_zip(&path)?;
+                self.apply_update_outcome(&outcome)?;
+                self.history.push(
+                    "engine",
+                    format!("Imported engine pack from {}", path.display()),
+                );
+                Ok(outcome.channel)
+            })();
+            self.resume_engine_after_pack_swap(was_live);
+            result
+        }
+    }
+
+    fn pause_engine_for_pack_swap(&self) -> bool {
+        let live = matches!(
+            self.engine.status(),
+            crate::model::EngineStatus::Running
+                | crate::model::EngineStatus::Starting
+                | crate::model::EngineStatus::Stopping
+        );
+        if live {
+            self.history
+                .push("engine", "Stopping bypass before engine pack swap");
+            let _ = self.engine.stop();
+        }
+        live
+    }
+
+    fn resume_engine_after_pack_swap(&self, was_live: bool) {
+        if !was_live {
+            return;
+        }
+        match self.engine.start(None) {
+            Ok(_) => {
+                self.remember_bypass_desired(true);
+                self.history
+                    .push("engine", "Bypass restarted after engine pack swap");
+            }
+            Err(e) => {
+                self.history.push(
+                    "error",
+                    format!("Could not restart bypass after engine pack swap: {e}"),
+                );
+            }
         }
     }
 

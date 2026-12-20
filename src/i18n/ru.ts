@@ -271,6 +271,13 @@ export const ru: MessageTree = {
     noNotes: 'Заметок к релизу нет.',
     openGithub: 'Открыть релиз на GitHub',
     retry: 'Повторить обновление',
+    stopBeforeUpdateTitle: 'Остановить обход, чтобы обновить Engine?',
+    stopBeforeUpdateBody:
+      'Пакет нельзя заменить, пока работает winws. zapp остановит обход, установит пакет и снова запустит обход.',
+    stopBeforeUpdateConfirm: 'Остановить, установить, запустить',
+    stopBeforeImportTitle: 'Остановить обход, чтобы импортировать пакет?',
+    stopBeforeImportBody:
+      'Импорт заменяет файлы движка. zapp остановит обход, импортирует zip и снова запустит обход.',
     channels: {
       application: 'App',
       applicationDesc: 'Клиент zapp',

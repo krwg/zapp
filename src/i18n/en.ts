@@ -269,6 +269,13 @@ export const en = {
     noNotes: 'No release notes.',
     openGithub: 'Open GitHub release',
     retry: 'Retry update',
+    stopBeforeUpdateTitle: 'Stop bypass to update Engine?',
+    stopBeforeUpdateBody:
+      'The pack cannot be replaced while winws is running. zapp will stop bypass, install the pack, then start bypass again.',
+    stopBeforeUpdateConfirm: 'Stop, install, restart',
+    stopBeforeImportTitle: 'Stop bypass to import a pack?',
+    stopBeforeImportBody:
+      'Import replaces the engine files. zapp will stop bypass, import the zip, then start bypass again.',
     channels: {
       application: 'App',
       applicationDesc: 'zapp desktop client',
