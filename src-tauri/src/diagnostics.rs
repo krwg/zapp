@@ -238,7 +238,7 @@ fn run_diagnostics_worker_inner(
     let resolved: Vec<_> = if matches!(mode, DiagnosticsMode::Fast) {
         resolved_all
             .iter()
-            .filter(|r| r.target.critical)
+            .filter(|r| r.target.critical || r.target.port == 3478)
             .cloned()
             .collect()
     } else {

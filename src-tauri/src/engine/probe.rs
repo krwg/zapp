@@ -1352,6 +1352,49 @@ mod tests {
     }
 
     #[test]
+    fn failed_discord_voice_udp_does_not_veto_pass() {
+        let yt = DiagTarget {
+            service: "youtube",
+            host: "i.ytimg.com",
+            port: 443,
+            https: true,
+            quic: false,
+            critical: true,
+        };
+        let disc = DiagTarget {
+            service: "discord",
+            host: "discord.com",
+            port: 443,
+            https: true,
+            quic: false,
+            critical: true,
+        };
+        let voice = DiagTarget {
+            service: "discord",
+            host: "stun.cloudflare.com",
+            port: 3478,
+            https: false,
+            quic: false,
+            critical: false,
+        };
+        let scored = score_by_service(
+            &[
+                (yt, vec![ok_probe("https", 3, 40)]),
+                (disc, vec![ok_probe("https", 3, 50)]),
+                (voice, vec![fail_probe("udp")]),
+            ],
+            55,
+        );
+        assert!(scored.success);
+        let verdict = path_verdict_from_results(&[
+            (yt, vec![ok_probe("https", 3, 40)]),
+            (disc, vec![ok_probe("https", 3, 50)]),
+            (voice, vec![fail_probe("udp")]),
+        ]);
+        assert_eq!(verdict.discord_voice, AvailabilityStatus::Unavailable);
+    }
+
+    #[test]
     fn rank_score_full_soft_breaks_ties() {
         let a = rank_score_full(70, "general (FAKE TLS AUTO)", Some(100), 20);
         let b = rank_score_full(70, "general (FAKE TLS AUTO)", Some(100), 80);
