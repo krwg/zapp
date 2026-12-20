@@ -393,9 +393,7 @@ pub fn helper_status(app_data: &Path) -> Result<HelperStatus, EngineFault> {
 
 pub fn helper_start(
     app_data: &Path,
-    winws: &Path,
-    work_dir: &Path,
-    args: Vec<String>,
+    pack_root: &Path,
     strategy: &str,
 ) -> Result<HelperStatus, EngineFault> {
     ensure_helper(app_data)?;
@@ -404,10 +402,8 @@ pub fn helper_start(
     let res = request_with_timeout(
         &HelperRequest::Start {
             token,
-            winws: winws.to_string_lossy().into_owned(),
-            work_dir: work_dir.to_string_lossy().into_owned(),
-            args,
             strategy: strategy.to_string(),
+            pack_root: pack_root.to_string_lossy().into_owned(),
         },
         Duration::from_secs(60),
     )?;

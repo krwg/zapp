@@ -11,11 +11,9 @@ pub enum HelperRequest {
     Status { token: String },
     Start {
         token: String,
-        winws: String,
-        #[serde(alias = "workDir")]
-        work_dir: String,
-        args: Vec<String>,
         strategy: String,
+        #[serde(alias = "packRoot")]
+        pack_root: String,
     },
     Stop { token: String },
     Reset { token: String },

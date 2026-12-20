@@ -33,6 +33,31 @@ pub fn managed_engine_prefixes() -> Vec<PathBuf> {
 }
 
 
+pub fn validate_strategy_name(strategy: &str) -> Result<(), String> {
+    let name = strategy.trim();
+    if name.is_empty() {
+        return Err("refused: empty strategy name".into());
+    }
+    if name.contains(['/', '\\', ':']) || name.contains("..") {
+        return Err(format!("refused: invalid strategy name '{name}'"));
+    }
+    Ok(())
+}
+
+pub fn validate_pack_root(pack_root: &Path) -> Result<PathBuf, String> {
+    reject_dotdot(pack_root, "pack_root")?;
+    let pack = canonicalize_existing(pack_root, "pack_root")?;
+    let binary = crate::engine::resolve_engine_binary(&pack).ok_or_else(|| {
+        format!(
+            "refused: pack_root is not a Flowseal pack (bin/winws2.exe or winws.exe missing) at {}",
+            pack.display()
+        )
+    })?;
+    let bin = pack.join("bin");
+    let _ = validate_winws_paths_any(&binary, &bin)?;
+    Ok(pack)
+}
+
 pub fn validate_winws_paths_any(
     winws: &Path,
     work_dir: &Path,
@@ -304,6 +329,13 @@ mod tests {
         assert!(err.contains("under"), "{err}");
 
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn rejects_path_in_strategy_name() {
+        assert!(validate_strategy_name("general (ALT)").is_ok());
+        assert!(validate_strategy_name(r"..\evil").is_err());
+        assert!(validate_strategy_name("foo/bar").is_err());
     }
 
     #[test]

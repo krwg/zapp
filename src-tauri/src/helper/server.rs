@@ -21,7 +21,7 @@ use crate::engine::kill_orphan_winws;
 
 use super::paths::{
     apply_program_data_acl, managed_app_data_root, program_data_engine_prefix,
-    program_data_zapp_root, validate_winws_paths_any,
+    program_data_zapp_root, validate_pack_root, validate_strategy_name, validate_winws_paths_any,
 };
 use super::protocol::{HelperRequest, HelperResponse, HelperStatus};
 use super::{helper_pipe_name, helper_state_dir, token_path, HELPER_PIPE};
@@ -155,17 +155,17 @@ fn handle(runtime: &Mutex<Runtime>, req: HelperRequest) -> HelperResponse {
             status: Some(status_of(&mut rt)),
         },
         HelperRequest::Start {
-            winws,
-            work_dir,
-            args,
             strategy,
+            pack_root,
             ..
         } => {
             let t0 = Instant::now();
 
             stop_child(&mut rt);
 
-            match spawn_winws(&winws, &work_dir, &args, &strategy) {
+            match resolve_start(&pack_root, &strategy).and_then(|(winws, work_dir, args)| {
+                spawn_winws(&winws, &work_dir, &args, &strategy)
+            }) {
                 Ok(mut child) => {
                     let pid = child.id();
                     let deadline = Instant::now() + Duration::from_millis(250);
@@ -364,6 +364,21 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn resolve_start(
+    pack_root: &str,
+    strategy: &str,
+) -> Result<(String, String, Vec<String>), String> {
+    validate_strategy_name(strategy)?;
+    let pack = validate_pack_root(Path::new(pack_root))?;
+    let launch = crate::engine::parse_strategy_bat(&pack, strategy)
+        .map_err(|e| format!("strategy parse failed: {e}"))?;
+    Ok((
+        launch.winws.to_string_lossy().into_owned(),
+        launch.work_dir.to_string_lossy().into_owned(),
+        launch.args,
+    ))
 }
 
 fn spawn_winws(

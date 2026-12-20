@@ -334,6 +334,7 @@ impl ManagedEngine {
         let winws = launch.winws.clone();
         let work_dir = launch.work_dir.clone();
         let args = launch.args.clone();
+        let pack_root = layout_root.clone();
 
         let t_spawn = Instant::now();
         let (start_res, via_helper) = if already_elevated {
@@ -385,8 +386,7 @@ impl ManagedEngine {
             }
         } else {
             (
-                crate::helper::helper_start(&app_data, &winws, &work_dir, args, &strategy)
-                    .map(|st| st.pid),
+                crate::helper::helper_start(&app_data, &pack_root, &strategy).map(|st| st.pid),
                 true,
             )
         };
