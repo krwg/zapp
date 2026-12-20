@@ -176,7 +176,7 @@ export function AboutPage() {
       body,
       labels: 'bug',
     })
-    const url = `https:
+    const url = `https://github.com/krwg/zapp/issues/new?${params.toString()}`
     const { getApi } = await import('@/api/client')
     try {
       await getApi().openExternalUrl(url)
