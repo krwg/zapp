@@ -40,12 +40,9 @@
         <a class="btn ghost sm" data-i18n="navGithub" href="https://github.com/krwg/zapp"
           >GitHub</a
         >
-        <a
-          class="btn primary sm"
-          data-i18n="navDownload"
-          href="https://github.com/krwg/zapp/releases/latest"
-          >Download</a
-        >
+        <button type="button" class="btn primary sm" data-i18n="navDownload" data-download>
+          Download
+        </button>
       </nav>
       <button
         type="button"
@@ -63,12 +60,9 @@
       <button type="button" class="btn ghost sm" id="theme-toggle-m">Theme</button>
       <button type="button" class="btn ghost sm" id="lang-toggle-m">EN</button>
       <a class="btn ghost sm" data-i18n="navGithub" href="https://github.com/krwg/zapp">GitHub</a>
-      <a
-        class="btn primary sm"
-        data-i18n="navDownload"
-        href="https://github.com/krwg/zapp/releases/latest"
-        >Download</a
-      >
+      <button type="button" class="btn primary sm" data-i18n="navDownload" data-download>
+        Download
+      </button>
     </div>
 
     <main>
@@ -80,12 +74,9 @@
           then it stays out of the way in the tray.
         </p>
         <div class="cta">
-          <a
-            class="btn primary lg"
-            data-i18n="ctaDownload"
-            href="https://github.com/krwg/zapp/releases/latest"
-            >Get for Windows</a
-          >
+          <button type="button" class="btn primary lg" data-i18n="ctaDownload" data-download>
+            Get for Windows
+          </button>
           <a class="btn secondary lg" data-i18n="ctaSource" href="https://github.com/krwg/zapp"
             >View source</a
           >
@@ -97,6 +88,37 @@
       <span>© zapp · krwg</span>
       <a href="https://github.com/krwg/zapp">github.com/krwg/zapp</a>
     </footer>
+
+    <div class="download-backdrop" id="download-dialog" hidden>
+      <div
+        class="download-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="download-title"
+      >
+        <h2 id="download-title" data-i18n="downloadTitle">Download zapp</h2>
+        <p class="download-detected" id="download-detected"></p>
+        <div class="download-choices" role="radiogroup" aria-labelledby="download-title">
+          <button type="button" class="download-choice" data-arch="x64" role="radio" aria-checked="false">
+            <span class="download-choice-name" data-i18n="archX64">Windows 64-bit</span>
+            <span class="download-choice-note" data-i18n="archX64Note">Recommended</span>
+          </button>
+          <button type="button" class="download-choice" data-arch="x86" role="radio" aria-checked="false">
+            <span class="download-choice-name" data-i18n="archX86">Windows 32-bit</span>
+            <span class="download-choice-note" data-i18n="archX86Note">For older PCs</span>
+          </button>
+        </div>
+        <p class="download-status" id="download-status" role="status"></p>
+        <div class="download-actions">
+          <button type="button" class="btn ghost" id="download-cancel" data-i18n="downloadCancel">
+            Cancel
+          </button>
+          <button type="button" class="btn primary" id="download-confirm" data-i18n="downloadConfirm">
+            Download
+          </button>
+        </div>
+      </div>
+    </div>
 
     <script src="./site.js" defer></script>
   </body>

@@ -312,6 +312,97 @@ main {
   color: var(--ink);
 }
 
+body.dialog-open {
+  overflow: hidden;
+}
+
+.download-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg) 42%, rgba(0, 0, 0, 0.46));
+}
+
+.download-backdrop[hidden] {
+  display: none;
+}
+
+.download-dialog {
+  width: min(420px, 100%);
+  padding: 22px 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
+}
+
+.download-dialog h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.download-detected,
+.download-status {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.download-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.download-choice {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.download-choice:hover {
+  background: var(--hover);
+  border-color: var(--line-strong);
+}
+
+.download-choice.is-selected {
+  border-color: var(--ink);
+  background: var(--hover);
+}
+
+.download-choice-name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+
+.download-choice-note {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.download-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
 @media (max-width: 760px) {
   .nav {
     display: none;
