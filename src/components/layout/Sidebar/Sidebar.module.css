@@ -22,9 +22,9 @@
 }
 
 .logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   background: #0a0a0a;
   display: grid;
   place-items: center;
@@ -47,15 +47,15 @@
 }
 
 .name {
-  font-size: var(--text-base);
+  font-size: 20px;
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .version {
-  margin-top: 2px;
-  font-size: var(--text-xs);
+  margin-top: 3px;
+  font-size: 10px;
   color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }

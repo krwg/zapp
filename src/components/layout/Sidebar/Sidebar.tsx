@@ -85,7 +85,7 @@ export function Sidebar({ appVersion, engineStatus, connection, hideStatus }: Si
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
         <div className={styles.logo} aria-hidden>
-          <img src={shieldMark} alt="" className={styles.logoImg} width={36} height={36} />
+          <img src={shieldMark} alt="" className={styles.logoImg} width={40} height={40} />
         </div>
         <div className={styles.brandText}>
           <div className={styles.name}>{t('brand.name')}</div>
