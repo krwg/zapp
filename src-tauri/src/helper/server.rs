@@ -86,11 +86,12 @@ pub fn serve() -> Result<(), String> {
     });
 
     for conn in listener.incoming() {
-        let Ok(mut stream) = conn else { continue };
-        let line = match super::pipe::read_line_timeout(&mut stream, Duration::from_secs(15)) {
-            Ok(line) => line,
-            Err(_) => continue,
-        };
+        let Ok(stream) = conn else { continue };
+        let (mut stream, line) =
+            match super::pipe::read_line_timeout(stream, Duration::from_secs(15)) {
+                Ok(pair) => pair,
+                Err(_) => continue,
+            };
         let line = line.trim();
         if line.is_empty() {
             continue;
@@ -107,7 +108,7 @@ pub fn serve() -> Result<(), String> {
         };
 
         if let Ok(payload) = serde_json::to_string(&response) {
-            let _ = super::pipe::write_line_timeout(&mut stream, &payload, Duration::from_secs(10));
+            let _ = super::pipe::write_line(&mut stream, &payload);
         }
 
         if matches!(parsed, Ok(HelperRequest::Shutdown { .. })) {

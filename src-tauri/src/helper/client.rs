@@ -116,14 +116,14 @@ fn request_with_timeout(
     req: &HelperRequest,
     read_timeout: Duration,
 ) -> Result<HelperResponse, EngineFault> {
-    let mut stream = connect_helper()?;
+    let stream = connect_helper()?;
 
     let payload = serde_json::to_string(req)
         .map_err(|e| EngineFault::new(FaultCode::Unknown, e.to_string()))?;
-    super::pipe::write_line_timeout(&mut stream, &payload, Duration::from_secs(5))
+    let stream = super::pipe::write_line_timeout(stream, payload, Duration::from_secs(5))
         .map_err(|e| EngineFault::new(FaultCode::Unknown, format!("helper write: {e}")))?;
 
-    let line = super::pipe::read_line_timeout(&mut stream, read_timeout).map_err(|e| {
+    let (_stream, line) = super::pipe::read_line_timeout(stream, read_timeout).map_err(|e| {
         if e.kind() == std::io::ErrorKind::TimedOut {
             EngineFault::new(
                 FaultCode::Unknown,
@@ -192,13 +192,14 @@ fn local_exe_mtime_secs() -> Option<u64> {
 }
 
 fn helper_ping_current(token: &str) -> bool {
-    let Ok(res) = request_with_timeout(
+    let res = match request_with_timeout(
         &HelperRequest::Ping {
             token: token.to_string(),
         },
         Duration::from_secs(3),
-    ) else {
-        return false;
+    ) {
+        Ok(res) => res,
+        Err(_) => return false,
     };
     if !res.ok {
         return false;
@@ -279,9 +280,14 @@ pub fn ensure_helper(app_data: &Path) -> Result<(), EngineFault> {
         std::thread::sleep(Duration::from_millis(200));
     }
 
+    let helper_alive = crate::engine::process_running("zapp-helper.exe");
     Err(EngineFault::new(
         FaultCode::UacLaunchFailed,
-        "helper did not start after UAC — confirm the prompt or check antivirus",
+        if helper_alive {
+            "helper started after UAC but did not answer on the pipe — restart zapp"
+        } else {
+            "helper did not start after UAC — confirm the prompt or check antivirus"
+        },
     ))
 }
 

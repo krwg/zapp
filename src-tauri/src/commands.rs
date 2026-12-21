@@ -36,29 +36,30 @@ pub fn get_updates(state: State<'_, AppState>) -> Vec<UpdateChannel> {
 }
 
 #[tauri::command]
-pub fn set_engine_running(
-    state: State<'_, AppState>,
-    running: bool,
-) -> AppResult<EngineStatus> {
-    match state.engine.set_running(running) {
-        Ok(status) => {
-            state.remember_bypass_desired(running);
-            state.history.push(
-                "engine",
-                if running {
-                    "Engine started (hidden winws)"
-                } else {
-                    "Engine stopped"
-                },
-            );
-            Ok(status)
+pub async fn set_engine_running(app: AppHandle, running: bool) -> AppResult<EngineStatus> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        match state.engine.set_running(running) {
+            Ok(status) => {
+                state.remember_bypass_desired(running);
+                state.history.push(
+                    "engine",
+                    if running {
+                        "Engine started (hidden winws)"
+                    } else {
+                        "Engine stopped"
+                    },
+                );
+                Ok(status)
+            }
+            Err(e) => {
+                state.history.push("error", e.log_message().to_string());
+                Err(e)
+            }
         }
-        Err(e) => {
-
-            state.history.push("error", e.log_message().to_string());
-            Err(e)
-        }
-    }
+    })
+    .await
+    .map_err(|e| AppError::from(e.to_string()))?
 }
 
 #[tauri::command]
@@ -83,11 +84,16 @@ pub fn cancel_diagnostics(state: State<'_, AppState>) -> AppResult<DiagnosticRun
 }
 
 #[tauri::command]
-pub fn select_diagnostic_strategy(
-    state: State<'_, AppState>,
+pub async fn select_diagnostic_strategy(
+    app: AppHandle,
     result_id: String,
 ) -> AppResult<Profile> {
-    state.select_diagnostic_strategy(&result_id)
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        state.select_diagnostic_strategy(&result_id)
+    })
+    .await
+    .map_err(|e| AppError::from(e.to_string()))?
 }
 
 #[tauri::command]
@@ -207,10 +213,15 @@ pub fn run_preflight(state: State<'_, AppState>) -> crate::engine::PreflightRepo
 }
 
 #[tauri::command]
-pub fn reset_engine(state: State<'_, AppState>) -> AppResult<EngineStatus> {
-    let status = state.engine.reset()?;
-    state.history.push("engine", "Hard reset winws / WinDivert");
-    Ok(status)
+pub async fn reset_engine(app: AppHandle) -> AppResult<EngineStatus> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let status = state.engine.reset()?;
+        state.history.push("engine", "Hard reset winws / WinDivert");
+        Ok(status)
+    })
+    .await
+    .map_err(|e| AppError::from(e.to_string()))?
 }
 
 #[tauri::command]
@@ -292,11 +303,16 @@ pub fn get_bug_report_bundle(state: State<'_, AppState>) -> BugReportBundle {
 }
 
 #[tauri::command]
-pub fn apply_working_mode(
-    state: State<'_, AppState>,
+pub async fn apply_working_mode(
+    app: AppHandle,
     strategy_name: String,
 ) -> Result<crate::model::Profile, AppError> {
-    state.apply_working_mode(&strategy_name)
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        state.apply_working_mode(&strategy_name)
+    })
+    .await
+    .map_err(|e| AppError::from(e.to_string()))?
 }
 
 #[tauri::command]
