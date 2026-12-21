@@ -7,9 +7,9 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/). Versioning f
 
 ## [0.2.9] — 2026-12-21
 
-About bug-report URL + CI, Smart check remembers bypass, Engine update stops then restarts bypass, Flowseal SHA256, helper parses strategy bats, pipe timeouts, Fast Discord UDP probe, NSIS helper cleanup, atomic JSON, tray language, no route.exe on shutdown, helper handshake after UAC, larger sidebar brand.
+Helper handshake after UAC, Smart check remembers bypass, Engine updates stop then restart bypass, Flowseal SHA256, helper parses strategy bats, Fast Discord UDP probe, NSIS helper cleanup, atomic JSON, tray language, no route.exe on shutdown, larger sidebar brand. NSIS and MSI installers for x64 and x86.
 
-[Compare](https://github.com/krwg/zapp/compare/0.2.8...0.2.9)
+[Release](https://github.com/krwg/zapp/releases/tag/0.2.9) · [Compare](https://github.com/krwg/zapp/compare/0.2.8...0.2.9)
 
 ## [0.2.8] — 2026-12-08
 
