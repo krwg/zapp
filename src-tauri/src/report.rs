@@ -431,7 +431,7 @@ pub fn sample_diagnostics_run() -> (DiagnosticRun, SystemInfo) {
     };
 
     let system = SystemInfo {
-        app_version: "0.2.8".into(),
+        app_version: "0.2.9".into(),
         engine_version: "2.0.0".into(),
         strategies_version: "2.0.0".into(),
         last_update_check_at: Some("2026-12-07T21:00:00.000Z".into()),

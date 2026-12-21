@@ -5,6 +5,12 @@ Detailed release notes with installer hashes live on [GitHub Releases](https://g
 
 Format inspired by [Keep a Changelog](https://keepachangelog.com/). Versioning follows semver for the app channel.
 
+## [0.2.9] — 2026-12-21
+
+About bug-report URL + CI, Smart check remembers bypass, Engine update stops then restarts bypass, Flowseal SHA256, helper parses strategy bats, pipe timeouts, Fast Discord UDP probe, NSIS helper cleanup, atomic JSON, tray language, no route.exe on shutdown, helper handshake after UAC, larger sidebar brand.
+
+[Compare](https://github.com/krwg/zapp/compare/0.2.8...0.2.9)
+
 ## [0.2.8] — 2026-12-08
 
 Smart check speed + fewer false fails (YouTube CDN signals, soft no longer vetoes), Markdown/TXT/PDF export, zapret2/winws2 support with Application-only auto-update (Engine stays manual), release-notes link crash fix, native TLS probes.
